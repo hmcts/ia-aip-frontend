@@ -29,7 +29,8 @@ describe('Payments Service', () => {
       getSecurityHeaders: securityHeadersStub
     };
     updateAppealService = {
-      submitEventRefactored: submitStub
+      submitEventRefactored: submitStub,
+      loadAppealByCaseId: sandbox.stub().resolves()
     };
     paymentService = new PaymentService(authenticationService as AuthenticationService, updateAppealService as UpdateAppealService);
     createCardPaymentStub = sandbox.stub(paymentsApi, 'createCardPayment').resolves(createCardPaymentResponse);

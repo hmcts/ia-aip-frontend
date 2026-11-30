@@ -20,13 +20,19 @@ export default class PaymentService {
   async createCardPayment(req: Request, fee) {
     const securityHeaders: SecurityHeaders = await this.authenticationService.getSecurityHeaders(req);
     const serviceRequestReference = req.session.appeal.serviceRequestReference;
+    const hasServiceRequestAlready = req.session.appeal.hasServiceRequestAlready;
     const ccdCaseId = req.session.appeal.ccdCaseId;
     const appealReferenceNumber = req.session.appeal.appealReferenceNumber;
     const returnUrl = getUrl(req.protocol, req.hostname, paths.common.finishPayment);
     const paymentsApiUrl: string = config.get('payments.apiUrl');
     const iaPaymentsApiUrl: string = config.get('iaPayments.apiUrl');
-    const paymentEndpoint = `${paymentsApiUrl}/service-request/${serviceRequestReference}/card-payments`;
-    const serviceCallbackUrl = `${iaPaymentsApiUrl}/service-request-update`;
+    const useServiceRequest = hasServiceRequestAlready === 'Yes' && serviceRequestReference;
+    const paymentEndpoint = useServiceRequest
+      ? `${paymentsApiUrl}/service-request/${serviceRequestReference}/card-payments`
+      : `${paymentsApiUrl}/card-payments`;
+    const serviceCallbackUrl = useServiceRequest
+      ? `${iaPaymentsApiUrl}/service-request-update`
+      : `${iaPaymentsApiUrl}/payment-updates`;
 
     const body = {
       amount: fee.calculated_amount,
@@ -41,6 +47,8 @@ export default class PaymentService {
     };
 
     req.app.locals.logger.trace(`Creating Card Payment for ccd id: ${ccdCaseId}`, 'Payments Service');
+    req.app.locals.logger.trace(`Has service request already: ${hasServiceRequestAlready}`, 'Payments Service');
+    req.app.locals.logger.trace(`Using service request endpoint: ${useServiceRequest}`, 'Payments Service');
     req.app.locals.logger.trace(`Payment endpoint: ${paymentEndpoint}`, 'Payments Service');
     req.app.locals.logger.trace(`Return URL: ${returnUrl}`, 'Payments Service');
     req.app.locals.logger.trace(`Service callback URL: ${serviceCallbackUrl}`, 'Payments Service');
@@ -52,7 +60,7 @@ export default class PaymentService {
     const event = req.session.appeal.appealStatus === 'appealStarted' ? Events.EDIT_APPEAL : Events.PAYMENT_APPEAL;
     req.app.locals.logger.trace(`Appeal status: ${req.session.appeal.appealStatus}, using event: ${event.id}`, 'Payments Service');
 
-    const results = await paymentApi.createCardPayment(securityHeaders, body, returnUrl, serviceRequestReference);
+    const results = await paymentApi.createCardPayment(securityHeaders, body, returnUrl, serviceRequestReference, hasServiceRequestAlready);
 
     req.app.locals.logger.trace(`Payment API response - reference: ${results.reference}`, 'Payments Service');
     req.app.locals.logger.trace(`Payment API response - next URL: ${results._links?.next_url?.href}`, 'Payments Service');
@@ -82,6 +90,14 @@ export default class PaymentService {
   }
 
   async initiatePayment(req: Request, res: Response, fee: any) {
+    // Refresh appeal data from CCD to get latest serviceRequestReference and hasServiceRequestAlready
+    const caseId = req.session.appeal?.ccdCaseId;
+    if (caseId) {
+      req.app.locals.logger.trace(`Before CCD reload - serviceRequestReference: ${req.session.appeal?.serviceRequestReference}, hasServiceRequestAlready: ${req.session.appeal?.hasServiceRequestAlready}`, 'Payments Service');
+      await this.updateAppealService.loadAppealByCaseId(caseId, req);
+      req.app.locals.logger.trace(`After CCD reload - serviceRequestReference: ${req.session.appeal?.serviceRequestReference}, hasServiceRequestAlready: ${req.session.appeal?.hasServiceRequestAlready}`, 'Payments Service');
+    }
+
     req.app.locals.logger.trace(`Initiating payment for ccd id: ${req.session.appeal?.ccdCaseId}`, 'Payments Service');
     const { paymentReference } = req.session.appeal || null;
     if (paymentReference) {

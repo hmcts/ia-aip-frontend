@@ -70,6 +70,7 @@ export default class PaymentService {
 
     const results = await paymentApi.createCardPayment(securityHeaders, body, returnUrl, serviceRequestReference, hasServiceRequestAlready);
 
+    req.app.locals.logger.trace(`Payment API full response: ${JSON.stringify(results)}`, 'Payments Service');
     req.app.locals.logger.trace(`Payment API response - reference: ${results.reference}`, 'Payments Service');
     req.app.locals.logger.trace(`Payment API response - next URL: ${results._links?.next_url?.href}`, 'Payments Service');
 
@@ -122,7 +123,9 @@ export default class PaymentService {
       req.app.locals.logger.trace('No existing payment reference, creating new payment', 'Payments Service');
     }
     const response = await this.createCardPayment(req, fee);
-    req.app.locals.logger.trace(`Redirecting to GOV.UK Pay: ${response._links.next_url.href}`, 'Payments Service');
-    return res.redirect(response._links.next_url.href);
+    // Service request endpoint returns next_url directly, legacy returns _links.next_url.href
+    const nextUrl = response.next_url || response._links?.next_url?.href;
+    req.app.locals.logger.trace(`Redirecting to GOV.UK Pay: ${nextUrl}`, 'Payments Service');
+    return res.redirect(nextUrl);
   }
 }

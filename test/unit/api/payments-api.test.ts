@@ -27,7 +27,11 @@ describe('payments-api', () => {
 
     expect(rpPostStub.called).to.equal(true);
     expect(rpPostStub.firstCall.args[0]).to.include('/service-request/theServiceRequestRef/card-payments');
-    expect(rpPostStub.firstCall.args[2].headers['service-callback-url']).to.include('/service-request-update');
+    // Service request endpoint only needs Authorization and ServiceAuthorization headers
+    expect(rpPostStub.firstCall.args[2].headers['Authorization']).to.equal('aUserToken');
+    expect(rpPostStub.firstCall.args[2].headers['ServiceAuthorization']).to.equal('aServiceToken');
+    expect(rpPostStub.firstCall.args[2].headers['service-callback-url']).to.be.undefined;
+    expect(rpPostStub.firstCall.args[2].headers['return-url']).to.be.undefined;
   });
 
   it('should call legacy card payment endpoint when hasServiceRequestAlready is not Yes', async () => {

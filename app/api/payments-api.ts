@@ -8,17 +8,24 @@ async function createCardPayment(headers, body, returnUrl, serviceRequestReferen
   const url = useServiceRequest
     ? `${paymentsApiUrl}/service-request/${serviceRequestReference}/card-payments`
     : `${paymentsApiUrl}/card-payments`;
-  const serviceCallbackUrl = useServiceRequest
-    ? `${config.get('iaPayments.apiUrl')}/service-request-update`
-    : `${config.get('iaPayments.apiUrl')}/payment-updates`;
-  const options = {
-    headers: {
-      Authorization: headers.userToken,
-      ServiceAuthorization: headers.serviceToken,
-      'return-url': returnUrl,
-      'service-callback-url': serviceCallbackUrl
+
+  // Service request endpoint only needs Authorization and ServiceAuthorization headers
+  // Legacy endpoint needs return-url and service-callback-url headers
+  const options = useServiceRequest
+    ? {
+      headers: {
+        Authorization: headers.userToken,
+        ServiceAuthorization: headers.serviceToken
+      }
     }
-  };
+    : {
+      headers: {
+        Authorization: headers.userToken,
+        ServiceAuthorization: headers.serviceToken,
+        'return-url': returnUrl,
+        'service-callback-url': `${config.get('iaPayments.apiUrl')}/payment-updates`
+      }
+    };
   const response = await axios.post(url, body, options);
   return response.data;
 }

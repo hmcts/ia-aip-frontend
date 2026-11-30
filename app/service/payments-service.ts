@@ -39,7 +39,8 @@ export default class PaymentService {
       ? {
         amount: Number(fee.calculated_amount),
         currency: 'GBP',
-        language: 'EN'
+        language: 'EN',
+        'return-url': serviceCallbackUrl
       }
       : {
         amount: fee.calculated_amount,

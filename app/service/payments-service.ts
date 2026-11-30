@@ -34,17 +34,24 @@ export default class PaymentService {
       ? `${iaPaymentsApiUrl}/service-request-update`
       : `${iaPaymentsApiUrl}/payment-updates`;
 
-    const body = {
-      amount: fee.calculated_amount,
-      case_reference: appealReferenceNumber,
-      ccd_case_number: ccdCaseId,
-      channel: 'online',
-      currency: 'GBP',
-      description: 'Appealing an immigration or asylum decision',
-      service: 'IAC',
-      case_type: 'Asylum',
-      fees: [ fee ]
-    };
+    // Service request endpoint requires a simpler body format
+    const body = useServiceRequest
+      ? {
+        amount: Number(fee.calculated_amount),
+        currency: 'GBP',
+        language: 'EN'
+      }
+      : {
+        amount: fee.calculated_amount,
+        case_reference: appealReferenceNumber,
+        ccd_case_number: ccdCaseId,
+        channel: 'online',
+        currency: 'GBP',
+        description: 'Appealing an immigration or asylum decision',
+        service: 'IAC',
+        case_type: 'Asylum',
+        fees: [ fee ]
+      };
 
     req.app.locals.logger.trace(`Creating Card Payment for ccd id: ${ccdCaseId}`, 'Payments Service');
     req.app.locals.logger.trace(`Has service request already: ${hasServiceRequestAlready}`, 'Payments Service');

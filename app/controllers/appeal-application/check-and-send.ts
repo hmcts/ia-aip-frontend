@@ -505,6 +505,7 @@ function setupCheckAndSendController(middleware: Middleware[], updateAppealServi
   router.get(paths.appealStarted.checkAndSend, middleware, appealOutOfTimeMiddleware, getCheckAndSend(paymentService));
   router.post(paths.appealStarted.checkAndSend, middleware, postCheckAndSend(updateAppealService, paymentService));
   router.get(paths.common.finishPayment, middleware, getFinishPayment(updateAppealService, paymentService));
+  router.get(paths.common.finishPaymentConfirmation, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.payLater, middleware, getPayLater(paymentService, false));
   router.get(paths.common.payImmediately, middleware, getPayLater(paymentService, true));
   return router;

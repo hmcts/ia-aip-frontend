@@ -17,14 +17,26 @@ export const skip = (req: any) => {
   return !(roles.length === 0 || roles.includes('citizen'));
 };
 
-export const sendCommand = (...args: string[]): Promise<RedisReply> =>
-    redisClient.sendCommand(args);
+export const sendCommand = (...args: string[]): Promise<RedisReply> => {
+  return new Promise<RedisReply>((resolve, reject) => {
+    redisClient.send_command(args[0], args.slice(1), (err: Error, reply) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(reply);
+      }
+    });
+  });
+};
 
 export const citizenLimiter = rateLimit({
   windowMs: 60 * 1000 * 30,
   limit: 10,
 
-  store: redisClient ? new RedisStore({sendCommand}) : undefined,
+  store: new RedisStore({
+    sendCommand
+  }),
+
   keyGenerator,
   skip,
 

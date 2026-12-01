@@ -71,12 +71,12 @@ export default class PaymentService {
     const results = await paymentApi.createCardPayment(securityHeaders, body, returnUrl, serviceRequestReference, hasServiceRequestAlready);
 
     req.app.locals.logger.trace(`Payment API full response: ${JSON.stringify(results)}`, 'Payments Service');
-    req.app.locals.logger.trace(`Payment API response - reference: ${results.reference}`, 'Payments Service');
-    req.app.locals.logger.trace(`Payment API response - next URL: ${results._links?.next_url?.href}`, 'Payments Service');
+    req.app.locals.logger.trace(`Payment API response - reference: ${results.payment_reference || results.reference}`, 'Payments Service');
+    req.app.locals.logger.trace(`Payment API response - next URL: ${results.next_url || results._links?.next_url?.href}`, 'Payments Service');
 
     const appeal: Appeal = {
       ...req.session.appeal,
-      paymentReference: results.reference
+      paymentReference: results.payment_reference || results.reference
     };
     const appealUpdated: Appeal = await this.updateAppealService.submitEventRefactored(event, appeal, req.idam.userDetails.uid, req.cookies['__auth-token'], true);
 

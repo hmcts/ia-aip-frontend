@@ -31,14 +31,16 @@ async function createCardPayment(headers, body, returnUrl, serviceRequestReferen
 }
 
 async function paymentDetails(headers, paymentReference): Promise<any> {
-  const uri = `${paymentsApiUrl}/card-payments/${paymentReference}/statuses`;
+  const uri = `${paymentsApiUrl}/card-payments/${paymentReference}/status`;
   const options = {
     headers: {
       Authorization: headers.userToken,
       ServiceAuthorization: headers.serviceToken
     }
   };
+  console.log(`[Payments API] Getting payment details from: ${uri}`);
   const response = await axios.get(uri, options);
+  console.log(`[Payments API] Payment details response: ${JSON.stringify(response.data)}`);
   return JSON.stringify(response.data);
 }
 

@@ -985,32 +985,16 @@ describe('Check and Send Controller', () => {
       expect(resRedirectSpy.calledWith(paths.appealStarted.checkAndSend)).to.equal(true);
     });
 
-    it('should submit appeal with pending payment when status is Initiated', async () => {
+    it('should render payment processing page when status is Initiated', async () => {
       req.session.appeal.paymentReference = 'aReference';
       req.session.appeal.appealStatus = 'appealStarted';
       paymentService.getPaymentDetails = sandbox.stub().resolves(JSON.stringify({ status: 'Initiated' }));
-      updateAppealService.submitEventRefactored = submitStub.resolves({
-        paymentStatus: 'Payment pending',
-        isFeePaymentEnabled: 'Yes',
-        application: {
-          refundConfirmationApplied: false
-        }
-      } as Partial<Appeal>);
 
       await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
 
-      expect(req.session.appeal.paymentStatus).to.deep.equal('Payment pending');
-      expect(resRedirectSpy.calledWith(paths.pendingPayment.confirmation)).to.equal(true);
-    });
-
-    it('should redirect to overview when status is Initiated and appeal already submitted', async () => {
-      req.session.appeal.paymentReference = 'aReference';
-      req.session.appeal.appealStatus = 'appealSubmitted';
-      paymentService.getPaymentDetails = sandbox.stub().resolves(JSON.stringify({ status: 'Initiated' }));
-
-      await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
-
-      expect(resRedirectSpy.calledWith(paths.common.overview)).to.equal(true);
+      expect(res.render).to.have.been.calledWith('appeal-application/payment-processing.njk', {
+        previousPage: paths.appealStarted.checkAndSend
+      });
     });
 
     it('should redirect to overview when payment status is unknown and appeal already submitted', async () => {

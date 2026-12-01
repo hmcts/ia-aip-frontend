@@ -598,6 +598,16 @@
         "findOutMore": "Find organisations that can help you with your appeal"
       }
     },
+    "paymentProcessing": {
+      "title": "Your payment is being processed",
+      "whatHappensNext": "What happens next",
+      "content": [
+        "We are waiting for confirmation that your payment has been received.",
+        "This can take a few minutes. Please check back shortly.",
+        "Once your payment is confirmed, your appeal will be submitted automatically."
+      ],
+      "refreshButton": "Check payment status"
+    },
     "reasonForAppeal": {
       "title": "Why do you think the Home Office decision is wrong?",
       "heading": "Why do you think the Home Office decision is wrong?",

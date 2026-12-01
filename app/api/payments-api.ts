@@ -31,7 +31,7 @@ async function createCardPayment(headers, body, returnUrl, serviceRequestReferen
 }
 
 async function paymentDetails(headers, paymentReference): Promise<any> {
-  const uri = `${paymentsApiUrl}/card-payments/${paymentReference}/status`;
+  const uri = `${paymentsApiUrl}/payments/${paymentReference}`;
   const options = {
     headers: {
       Authorization: headers.userToken,

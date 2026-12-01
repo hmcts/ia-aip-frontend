@@ -485,7 +485,7 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
         return res.redirect(redirectUrl);
       } else if (paymentDetails.status === 'Initiated') {
         // Payment is still being processed - submit appeal with pending payment status
-        req.app.locals.logger.trace(`Payment initiated but not yet confirmed - submitting appeal with pending payment status`, 'Finishing payment');
+        req.app.locals.logger.trace('Payment initiated but not yet confirmed - submitting appeal with pending payment status', 'Finishing payment');
 
         const appeal: Appeal = {
           ...req.session.appeal,
@@ -502,7 +502,7 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
           redirectUrl = paths.pendingPayment.confirmation;
         } else {
           // For appeals already submitted, redirect to overview - payment will be updated via callback
-          req.app.locals.logger.trace(`Appeal already submitted, payment pending - redirecting to overview`, 'Finishing payment');
+          req.app.locals.logger.trace('Appeal already submitted, payment pending - redirecting to overview', 'Finishing payment');
           return res.redirect(paths.common.overview);
         }
         req.app.locals.logger.trace(`Using event: ${event.id}, redirect URL: ${redirectUrl}`, 'Finishing payment');

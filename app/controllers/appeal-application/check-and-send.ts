@@ -449,14 +449,26 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
 
       const dlrmRefundFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.DLRM_REFUND_FEATURE_FLAG, false);
 
-      if (paymentDetails.status === 'Success') {
-        const paymentDate = moment(paymentDetails.status_histories.filter(event => event.status === 'Success')[0].date_created).format('D MMM YYYY');
-        req.app.locals.logger.trace(`Payment success - payment date: ${paymentDate}`, 'Finishing payment');
+      const isPaymentSuccess = paymentDetails.status === 'Success';
+      const isPaymentInitiated = paymentDetails.status === 'Initiated';
+
+      if (isPaymentSuccess || isPaymentInitiated) {
+        // For Initiated status with already submitted appeal, redirect to overview
+        if (isPaymentInitiated && appealStatus !== 'appealStarted') {
+          req.app.locals.logger.trace('Appeal already submitted, payment pending - redirecting to overview', 'Finishing payment');
+          return res.redirect(paths.common.overview);
+        }
+
+        const paymentDate = isPaymentSuccess
+          ? moment(paymentDetails.status_histories.filter(e => e.status === 'Success')[0].date_created).format('D MMM YYYY')
+          : undefined;
+
+        req.app.locals.logger.trace(`Payment ${isPaymentSuccess ? 'success' : 'initiated'} - processing appeal`, 'Finishing payment');
 
         const appeal: Appeal = {
           ...req.session.appeal,
-          paymentStatus: 'Paid',
-          paymentDate: paymentDate,
+          paymentStatus: isPaymentSuccess ? 'Paid' : 'Payment pending',
+          ...(paymentDate && { paymentDate }),
           isFeePaymentEnabled: 'Yes',
           application: {
             ...req.session.appeal.application,
@@ -465,8 +477,8 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
         };
 
         if (appealStatus === 'appealStarted') {
-          event = Events.SUBMIT_APPEAL;
-          redirectUrl = paths.appealSubmitted.confirmation;
+          event = isPaymentSuccess ? Events.SUBMIT_APPEAL : Events.PAY_AND_SUBMIT_APPEAL;
+          redirectUrl = isPaymentSuccess ? paths.appealSubmitted.confirmation : paths.pendingPayment.confirmation;
         } else {
           event = Events.PAYMENT_APPEAL;
           redirectUrl = paths.common.confirmationPayment;
@@ -474,62 +486,18 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
         req.app.locals.logger.trace(`Using event: ${event.id}, redirect URL: ${redirectUrl}`, 'Finishing payment');
 
         const appealUpdated: Appeal = await updateAppealService.submitEventRefactored(event, appeal, req.idam.userDetails.uid, req.cookies['__auth-token'], true, dlrmRefundFlag);
-        req.app.locals.logger.trace(`Appeal updated successfully, new payment status: ${appealUpdated.paymentStatus}`, 'Finishing payment');
+        req.app.locals.logger.trace(`Appeal updated, payment status: ${appealUpdated.paymentStatus}`, 'Finishing payment');
 
         req.session.refreshCasesList = true;
         req.session.appeal = {
           ...req.session.appeal,
           ...appealUpdated
         };
-        req.app.locals.logger.trace(`Redirecting to: ${redirectUrl}`, 'Finishing payment');
         return res.redirect(redirectUrl);
-      } else if (paymentDetails.status === 'Initiated') {
-        // Payment is still being processed - submit appeal with pending payment status
-        req.app.locals.logger.trace('Payment initiated but not yet confirmed - submitting appeal with pending payment status', 'Finishing payment');
-
-        const appeal: Appeal = {
-          ...req.session.appeal,
-          paymentStatus: 'Payment pending',
-          isFeePaymentEnabled: 'Yes',
-          application: {
-            ...req.session.appeal.application,
-            refundConfirmationApplied: false
-          }
-        };
-
-        if (appealStatus === 'appealStarted') {
-          event = Events.PAY_AND_SUBMIT_APPEAL;
-          redirectUrl = paths.pendingPayment.confirmation;
-        } else {
-          // For appeals already submitted, redirect to overview - payment will be updated via callback
-          req.app.locals.logger.trace('Appeal already submitted, payment pending - redirecting to overview', 'Finishing payment');
-          return res.redirect(paths.common.overview);
-        }
-        req.app.locals.logger.trace(`Using event: ${event.id}, redirect URL: ${redirectUrl}`, 'Finishing payment');
-
-        const appealUpdated: Appeal = await updateAppealService.submitEventRefactored(event, appeal, req.idam.userDetails.uid, req.cookies['__auth-token'], true, dlrmRefundFlag);
-        req.app.locals.logger.trace(`Appeal submitted with pending payment, status: ${appealUpdated.paymentStatus}`, 'Finishing payment');
-
-        req.session.refreshCasesList = true;
-        req.session.appeal = {
-          ...req.session.appeal,
-          ...appealUpdated
-        };
-        req.app.locals.logger.trace(`Redirecting to: ${redirectUrl}`, 'Finishing payment');
-        return res.redirect(redirectUrl);
-      } else if (paymentDetails.status === 'Failed') {
-        // Payment failed - redirect to overview so user can retry
-        req.app.locals.logger.exception(`Payment failed with status: ${paymentDetails.status}`, 'Finishing payment');
-        req.app.locals.logger.trace(`Payment failed - full details: ${JSON.stringify(paymentDetails)}`, 'Finishing payment');
-        const url = appealStatus === 'appealStarted' ? paths.appealStarted.checkAndSend : paths.common.overview;
-        req.app.locals.logger.trace(`Payment failed - redirecting to: ${url}`, 'Finishing payment');
-        return res.redirect(url);
       } else {
-        // Unknown status - log and redirect to appropriate page
-        req.app.locals.logger.exception(`Unexpected payment status: ${paymentDetails.status}`, 'Finishing payment');
-        req.app.locals.logger.trace(`Unexpected payment status - full details: ${JSON.stringify(paymentDetails)}`, 'Finishing payment');
+        // Payment failed or unknown status - redirect so user can retry
+        req.app.locals.logger.exception(`Payment not successful, status: ${paymentDetails.status}`, 'Finishing payment');
         const url = appealStatus === 'appealStarted' ? paths.appealStarted.checkAndSend : paths.common.overview;
-        req.app.locals.logger.trace(`Redirecting to: ${url}`, 'Finishing payment');
         return res.redirect(url);
       }
     } catch (error) {

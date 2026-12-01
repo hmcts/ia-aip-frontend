@@ -25,10 +25,13 @@ export default class PaymentService {
     const appealReferenceNumber = req.session.appeal.appealReferenceNumber;
     const returnUrl = getUrl(req.protocol, req.hostname, paths.common.finishPayment);
     const paymentsApiUrl: string = config.get('payments.apiUrl');
+    const iaPaymentsApiUrl: string = config.get('iaPayments.apiUrl');
     const useServiceRequest = hasServiceRequestAlready === 'Yes' && serviceRequestReference;
     const paymentEndpoint = useServiceRequest
       ? `${paymentsApiUrl}/service-request/${serviceRequestReference}/card-payments`
       : `${paymentsApiUrl}/card-payments`;
+    // Service request uses ia-payments-api callback URL, legacy uses frontend return URL
+    const serviceRequestReturnUrl = `${iaPaymentsApiUrl}/service-request-update`;
 
     // Service request endpoint requires a simpler body format
     const body = useServiceRequest
@@ -36,7 +39,7 @@ export default class PaymentService {
         amount: Number(fee.calculated_amount),
         currency: 'GBP',
         language: 'EN',
-        'return-url': returnUrl
+        'return-url': serviceRequestReturnUrl
       }
       : {
         amount: fee.calculated_amount,

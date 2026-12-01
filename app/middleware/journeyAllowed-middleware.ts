@@ -94,7 +94,8 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
     ];
   }
   const allowed: boolean = allowedPaths.includes(currentPath) ||
-    currentPath.startsWith(paths.common.documentViewer);
+    currentPath.startsWith(paths.common.documentViewer) ||
+    (!req.session.isNonLegalRep && currentPath.startsWith('/finish-payment/'));
   if (allowed) {
     return next();
   }

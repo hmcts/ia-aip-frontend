@@ -262,11 +262,10 @@ module.exports = {
     });
 
     When('I should see the Sent message confirmation page', async () => {
-      await I.see('You have sent your message', 'h1.govuk-panel__title');
+      await I.see('Your message has been sent to the tribunal', 'h1.govuk-panel__title');
       await I.see('What happens next', 'h2.govuk-heading-m');
-      await I.see('A Tribunal Caseworker will look at your message and respond if deemed necessary', 'li');
-      const tenDaysFromNow: string = moment().add(10, 'days').format('DD MMMM YYYY');
-      await I.see(`This should be by ${tenDaysFromNow} but may take longer than that`, 'li');
+      await I.see('The tribunal will review your message.', 'li');
+      await I.see('You will receive a  notification when the Tribunal has responded.', 'li');
       await I.see('See your appeal progress', 'a.govuk-button');
     });
 

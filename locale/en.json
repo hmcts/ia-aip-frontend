@@ -3567,7 +3567,7 @@
     "sendMessageConfirmation": {
       "title": "Your message has been sent to the Tribunal",
       "whatNextListItems": [
-        "The Tribunal will review your message",
+        "The Tribunal will review your message.",
         "You will receive a notification when the Tribunal has responded."
       ]
     },

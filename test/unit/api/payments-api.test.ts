@@ -56,5 +56,6 @@ describe('payments-api', () => {
     await paymentsApi.paymentDetails(headers, 'paymentRef');
 
     expect(rpGetStub.called).to.equal(true);
+    expect(rpGetStub.firstCall.args[0]).to.include('/card-payments/paymentRef/statuses');
   });
 });

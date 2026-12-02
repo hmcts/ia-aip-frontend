@@ -104,6 +104,8 @@ describe('isJourneyAllowedMiddleware', () => {
       paths.common.whyEvidenceLate,
       paths.common.finishPayment,
       paths.common.finishPaymentConfirmation,
+      paths.common.appealPaymentConfirmation,
+      paths.common.appealPaymentConfirmationCallback,
       paths.common.payLater,
       paths.common.payImmediately,
       paths.common.confirmationPayment,

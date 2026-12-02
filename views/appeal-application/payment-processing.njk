@@ -1,0 +1,21 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% set pageTitleName = i18n.pages.paymentProcessing.title %}
+
+{% block content %}
+  {{ govukPanel({
+    titleText: i18n.pages.paymentProcessing.title,
+    classes: "govuk-panel--confirmation"
+  }) }}
+  <h2 class="govuk-heading-m">{{ i18n.pages.paymentProcessing.whatHappensNext }}</h2>
+  <ul class="govuk-list govuk-list--bullet">
+    {% for item in i18n.pages.paymentProcessing.content %}
+      <li>{{ item | safe }}</li>
+    {% endfor %}
+  </ul>
+  {{ govukButton({
+    text: i18n.pages.paymentProcessing.refreshButton,
+    href: paths.common.finishPayment
+  }) }}
+  {{ contactUs() }}
+{% endblock %}

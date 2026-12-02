@@ -283,6 +283,8 @@ const paths = {
     // Payments
     finishPayment: '/finish-payment',
     finishPaymentConfirmation: '/finish-payment/:paymentId/confirmation',
+    appealPaymentConfirmation: '/appeal-payment-confirmation/:ccdCaseId',
+    appealPaymentConfirmationCallback: '/appeal-payment-confirmation/:ccdCaseId/:paymentId/confirmation',
     payLater: '/pay-later',
     payImmediately: '/pay-immediately',
     confirmationPayment: '/confirmation-payment',

@@ -436,6 +436,7 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
     try {
       let event;
       let redirectUrl;
+      // TODO: If session is lost, reload appeal from CCD using req.params.ccdCaseId
       const ccdCaseId = req.session.appeal.ccdCaseId;
       const paymentReference = req.session.appeal.paymentReference;
       const serviceRequestReference = req.session.appeal.serviceRequestReference;
@@ -507,6 +508,8 @@ function setupCheckAndSendController(middleware: Middleware[], updateAppealServi
   router.post(paths.appealStarted.checkAndSend, middleware, postCheckAndSend(updateAppealService, paymentService));
   router.get(paths.common.finishPayment, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.finishPaymentConfirmation, middleware, getFinishPayment(updateAppealService, paymentService));
+  router.get(paths.common.appealPaymentConfirmation, middleware, getFinishPayment(updateAppealService, paymentService));
+  router.get(paths.common.appealPaymentConfirmationCallback, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.payLater, middleware, getPayLater(paymentService, false));
   router.get(paths.common.payImmediately, middleware, getPayLater(paymentService, true));
   return router;

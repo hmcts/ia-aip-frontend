@@ -198,7 +198,6 @@ export default class UpdateAppealService {
 
   async submitEventRefactored(event, appeal: Appeal, uid: string, userToken: string, paymentsFlag = false, refundFlag = false): Promise<Appeal> {
     const ccdCase: CcdCaseDetails = await this.submitEventToCcd(event, appeal, uid, userToken, paymentsFlag, refundFlag);
-    console.info(`[Update Appeal Service] CCD response after event ${event.id}: ${JSON.stringify(ccdCase)}`);
     return this.mapCcdCaseToAppeal(ccdCase);
   }
 

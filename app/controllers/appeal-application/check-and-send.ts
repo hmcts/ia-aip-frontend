@@ -455,7 +455,11 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
       const dlrmRefundFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.DLRM_REFUND_FEATURE_FLAG, false);
 
       if (paymentDetails.status === 'Success') {
-        const paymentDate = moment(paymentDetails.status_histories.filter(e => e.status === 'Success')[0].date_created).format('D MMM YYYY');
+        // Get payment date from status_histories if available, otherwise use current date
+        const successHistory = paymentDetails.status_histories?.filter(e => e.status === 'Success')[0];
+        const paymentDate = successHistory
+          ? moment(successHistory.date_created).format('D MMM YYYY')
+          : moment().format('D MMM YYYY');
         req.app.locals.logger.trace(`Payment success - payment date: ${paymentDate}`, 'Finishing payment');
 
         const appeal: Appeal = {

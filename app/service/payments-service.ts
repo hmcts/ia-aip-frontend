@@ -35,7 +35,7 @@ export default class PaymentService {
 
     const results = await paymentApi.createCardPayment(securityHeaders, body, serviceRequestReference);
 
-    const paymentReference = results.reference;
+    const paymentReference = results.payment_reference;
     req.app.locals.logger.trace(`Payment created - reference: ${paymentReference}, nextUrl: ${results.next_url}`, 'Payments Service');
 
     // Set payment reference in session immediately after creating card payment

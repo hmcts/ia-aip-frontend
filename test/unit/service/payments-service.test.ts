@@ -18,7 +18,7 @@ describe('Payments Service', () => {
   let submitStub: sinon.SinonStub;
   let redirectStub: sinon.SinonStub;
   let sandbox: sinon.SinonSandbox;
-  const createCardPaymentResponse = { reference: 'thePaymentReference', next_url: 'http://govPaymentPayment' };
+  const createCardPaymentResponse = { payment_reference: 'thePaymentReference', next_url: 'http://govPaymentPayment' };
   const logger: Logger = new Logger();
 
   beforeEach(() => {

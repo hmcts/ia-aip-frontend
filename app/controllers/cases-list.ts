@@ -115,7 +115,7 @@ function getDeleteDraftAppeal(updateAppealService: UpdateAppealService) {
     }
     let caseId: string = appealToDelete?.id;
     if (!caseId && /^\d+$/.test(req?.params?.id)){
-      caseId = req.params.id
+      caseId = req.params.id;
     }
     let redirectUrl: string = `${paths.common.casesList}?errorCode=${ErrorCode.deleteDraftError}`;
     if (caseId) {

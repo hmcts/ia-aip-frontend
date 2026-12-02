@@ -1,5 +1,3 @@
-import moment from 'moment';
-
 module.exports = {
   queryManagement(I) {
     When(/^I should see the new message banner$/, async () => {

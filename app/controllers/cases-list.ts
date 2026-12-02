@@ -119,7 +119,9 @@ function getDeleteDraftAppeal(updateAppealService: UpdateAppealService) {
     }
     let redirectUrl: string = `${paths.common.casesList}?errorCode=${ErrorCode.deleteDraftError}`;
     if (caseId) {
-      redirectUrl += `&caseId="${caseId}`;
+      redirectUrl += `&caseId=${caseId}`;
+    } else {
+      redirectUrl+= '&caseId=undefined';
     }
     return res.redirect(redirectUrl);
   };

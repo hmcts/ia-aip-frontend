@@ -1,4 +1,3 @@
-import config from 'config';
 import { Request, Response } from 'express';
 import * as paymentApi from '../api/payments-api';
 import { Events } from '../data/events';
@@ -20,51 +19,29 @@ export default class PaymentService {
   async createCardPayment(req: Request, fee) {
     const securityHeaders: SecurityHeaders = await this.authenticationService.getSecurityHeaders(req);
     const serviceRequestReference = req.session.appeal.serviceRequestReference;
-    const hasServiceRequestAlready = req.session.appeal.hasServiceRequestAlready;
     const ccdCaseId = req.session.appeal.ccdCaseId;
-    const appealReferenceNumber = req.session.appeal.appealReferenceNumber;
-    const returnUrl = getUrl(req.protocol, req.hostname, paths.common.finishPayment);
     const appealPaymentConfirmationUrl = getUrl(req.protocol, req.hostname, paths.common.appealPaymentConfirmation.replace(':ccdCaseId', ccdCaseId || ''));
-    const paymentsApiUrl: string = config.get('payments.apiUrl');
-    const useServiceRequest = hasServiceRequestAlready === 'Yes' && serviceRequestReference;
-    const paymentEndpoint = useServiceRequest
-      ? `${paymentsApiUrl}/service-request/${serviceRequestReference}/card-payments`
-      : `${paymentsApiUrl}/card-payments`;
 
-    // Service request endpoint requires a simpler body format
-    const body = useServiceRequest
-      ? {
-        amount: Number(fee.calculated_amount),
-        currency: 'GBP',
-        language: 'EN',
-        'return-url': appealPaymentConfirmationUrl
-      }
-      : {
-        amount: fee.calculated_amount,
-        case_reference: appealReferenceNumber,
-        ccd_case_number: ccdCaseId,
-        channel: 'online',
-        currency: 'GBP',
-        description: 'Appealing an immigration or asylum decision',
-        service: 'IAC',
-        case_type: 'Asylum',
-        fees: [ fee ]
-      };
+    const body = {
+      amount: Number(fee.calculated_amount),
+      currency: 'GBP',
+      language: 'EN',
+      'return-url': appealPaymentConfirmationUrl
+    };
 
-    req.app.locals.logger.trace(`Creating card payment - ccdCaseId: ${ccdCaseId}, useServiceRequest: ${useServiceRequest}, endpoint: ${paymentEndpoint}`, 'Payments Service');
+    req.app.locals.logger.trace(`Creating card payment - ccdCaseId: ${ccdCaseId}, serviceRequestReference: ${serviceRequestReference}`, 'Payments Service');
 
     const event = req.session.appeal.appealStatus === 'appealStarted' ? Events.EDIT_APPEAL : Events.PAYMENT_APPEAL;
 
-    const results = await paymentApi.createCardPayment(securityHeaders, body, returnUrl, serviceRequestReference, hasServiceRequestAlready);
+    const results = await paymentApi.createCardPayment(securityHeaders, body, serviceRequestReference);
 
-    const paymentReference = results.payment_reference || results.reference;
-    req.app.locals.logger.trace(`Payment created - reference: ${paymentReference}, nextUrl: ${results.next_url || results._links?.next_url?.href}`, 'Payments Service');
+    const paymentReference = results.reference;
+    req.app.locals.logger.trace(`Payment created - reference: ${paymentReference}, nextUrl: ${results.next_url}`, 'Payments Service');
 
     // Set payment reference in session immediately after creating card payment
     req.session.appeal = {
       ...req.session.appeal,
       paymentReference: paymentReference,
-      hasServiceRequestAlready: hasServiceRequestAlready,
       serviceRequestReference: serviceRequestReference
     };
 
@@ -91,7 +68,7 @@ export default class PaymentService {
   }
 
   async initiatePayment(req: Request, res: Response, fee: any) {
-    // Refresh appeal data from CCD to get latest serviceRequestReference and hasServiceRequestAlready
+    // Refresh appeal data from CCD to get latest serviceRequestReference
     const caseId = req.session.appeal?.ccdCaseId;
     if (caseId) {
       await this.updateAppealService.loadAppealByCaseId(caseId, req);
@@ -109,7 +86,7 @@ export default class PaymentService {
       }
     }
     const response = await this.createCardPayment(req, fee);
-    const nextUrl = response.next_url || response._links?.next_url?.href;
+    const nextUrl = response.next_url;
     req.app.locals.logger.trace(`Redirecting to GOV.UK Pay: ${nextUrl}`, 'Payments Service');
     return res.redirect(nextUrl);
   }

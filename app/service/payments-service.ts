@@ -67,6 +67,14 @@ export default class PaymentService {
     return paymentDetails;
   }
 
+  async getPaymentStatusByInternalReference(req: Request, internalReference: string) {
+    req.app.locals.logger.trace(`Getting payment status for internalReference: ${internalReference}`, 'Payments Service');
+    const securityHeaders: SecurityHeaders = await this.authenticationService.getSecurityHeaders(req);
+    const paymentStatus = await paymentApi.paymentStatusByInternalReference(securityHeaders, internalReference);
+    req.app.locals.logger.trace(`Payment status response: ${paymentStatus}`, 'Payments Service');
+    return paymentStatus;
+  }
+
   async initiatePayment(req: Request, res: Response, fee: any) {
     // Refresh appeal data from CCD to get latest serviceRequestReference
     const caseId = req.session.appeal?.ccdCaseId;

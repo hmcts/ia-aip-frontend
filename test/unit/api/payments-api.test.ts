@@ -37,4 +37,11 @@ describe('payments-api', () => {
     expect(rpGetStub.called).to.equal(true);
     expect(rpGetStub.firstCall.args[0]).to.include('/card-payments/paymentRef/statuses');
   });
+
+  it('should call paymentStatusByInternalReference endpoint', async () => {
+    await paymentsApi.paymentStatusByInternalReference(headers, 'internalRef');
+
+    expect(rpGetStub.called).to.equal(true);
+    expect(rpGetStub.firstCall.args[0]).to.include('/card-payments/internalRef/status');
+  });
 });

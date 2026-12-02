@@ -441,10 +441,14 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
       const paymentReference = req.session.appeal.paymentReference;
       const serviceRequestReference = req.session.appeal.serviceRequestReference;
       const appealStatus = req.session.appeal.appealStatus;
+      const internalPaymentReference = req.params?.internalPaymentReference;
 
-      req.app.locals.logger.trace(`Finish payment - ccdCaseId: ${ccdCaseId}, paymentReference: ${paymentReference}, urlPaymentId: ${req.params?.paymentId}`, 'Finishing payment');
+      req.app.locals.logger.trace(`Finish payment - ccdCaseId: ${ccdCaseId}, paymentReference: ${paymentReference}, internalPaymentReference: ${internalPaymentReference}`, 'Finishing payment');
 
-      const paymentDetails = JSON.parse(await paymentService.getPaymentDetails(req, paymentReference));
+      // Use internal reference if available from URL, otherwise fall back to payment reference from session
+      const paymentDetails = internalPaymentReference
+        ? JSON.parse(await paymentService.getPaymentStatusByInternalReference(req, internalPaymentReference))
+        : JSON.parse(await paymentService.getPaymentDetails(req, paymentReference));
       req.app.locals.logger.trace(`Payment details status: ${paymentDetails.status}`, 'Finishing payment');
       req.app.locals.logger.trace(`Payment details: ${JSON.stringify(paymentDetails)}`, 'Finishing payment');
 

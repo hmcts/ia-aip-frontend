@@ -28,7 +28,21 @@ async function paymentDetails(headers, paymentReference): Promise<any> {
   return JSON.stringify(response.data);
 }
 
+async function paymentStatusByInternalReference(headers, internalReference: string): Promise<any> {
+  const uri = `${paymentsApiUrl}/card-payments/${internalReference}/status`;
+  const options = {
+    headers: {
+      Authorization: headers.userToken,
+      ServiceAuthorization: headers.serviceToken
+    }
+  };
+  const response = await axios.get(uri, options);
+  console.info(`[Payments API] GET ${uri} - Response: ${JSON.stringify(response.data)}`);
+  return JSON.stringify(response.data);
+}
+
 export {
   createCardPayment,
-  paymentDetails
+  paymentDetails,
+  paymentStatusByInternalReference
 };

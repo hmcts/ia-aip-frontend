@@ -24,7 +24,6 @@ async function paymentDetails(headers, paymentReference): Promise<any> {
     }
   };
   const response = await axios.get(uri, options);
-  console.info(`[Payments API] GET ${uri} - Response: ${JSON.stringify(response.data)}`);
   return JSON.stringify(response.data);
 }
 
@@ -37,7 +36,6 @@ async function paymentStatusByInternalReference(headers, internalReference: stri
     }
   };
   const response = await axios.get(uri, options);
-  console.info(`[Payments API] GET ${uri} - Response: ${JSON.stringify(response.data)}`);
   return JSON.stringify(response.data);
 }
 

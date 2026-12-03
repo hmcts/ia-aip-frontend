@@ -436,39 +436,29 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
     try {
       let event;
       let redirectUrl;
-      // TODO: If session is lost, reload appeal from CCD using req.params.ccdCaseId
-      const ccdCaseId = req.session.appeal.ccdCaseId;
-      const paymentReference = req.session.appeal.paymentReference;
-      const serviceRequestReference = req.session.appeal.serviceRequestReference;
       const appealStatus = req.session.appeal.appealStatus;
-      const internalPaymentReference = req.params?.internalPaymentReference;
+      const internalPaymentReference = req.params.internalPaymentReference;
 
-      req.app.locals.logger.trace(`Finish payment - ccdCaseId: ${ccdCaseId}, paymentReference: ${paymentReference}, internalPaymentReference: ${internalPaymentReference}`, 'Finishing payment');
+      if (!internalPaymentReference) {
+        req.app.locals.logger.exception('Payment reference not found', 'Finishing payment');
+        return res.redirect(paths.appealStarted.checkAndSend);
+      }
 
-      // Use internal reference if available from URL, otherwise fall back to payment reference from session
-      const paymentDetails = internalPaymentReference
-        ? JSON.parse(await paymentService.getPaymentStatusByInternalReference(req, internalPaymentReference))
-        : JSON.parse(await paymentService.getPaymentDetails(req, paymentReference));
-      req.app.locals.logger.trace(`Payment details status: ${paymentDetails.status}`, 'Finishing payment');
-      req.app.locals.logger.trace(`Payment details: ${JSON.stringify(paymentDetails)}`, 'Finishing payment');
+      const paymentDetails = JSON.parse(await paymentService.getPaymentStatusByInternalReference(req, internalPaymentReference));
 
       const dlrmRefundFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.DLRM_REFUND_FEATURE_FLAG, false);
 
       if (paymentDetails.status === 'Success') {
-        const paymentDate = moment().toISOString();
-        req.app.locals.logger.trace(`Payment success - payment date: ${paymentDate}`, 'Finishing payment');
-
         const appeal: Appeal = {
           ...req.session.appeal,
           paymentStatus: 'Paid',
-          paymentDate: paymentDate,
+          paymentDate: moment().toISOString(),
           isFeePaymentEnabled: 'Yes',
           application: {
             ...req.session.appeal.application,
             refundConfirmationApplied: false
           }
         };
-        req.app.locals.logger.trace('Payment success', 'Finishing payment');
         if (appealStatus === 'appealStarted') {
           event = Events.SUBMIT_APPEAL;
           redirectUrl = paths.appealSubmitted.confirmation;
@@ -478,7 +468,7 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
         }
 
         const appealUpdated: Appeal = await updateAppealService.submitEventRefactored(event, appeal, req.idam.userDetails.uid, req.cookies['__auth-token'], true, dlrmRefundFlag);
-        req.app.locals.logger.trace(`Appeal updated, payment status: ${appealUpdated.paymentStatus}`, 'Finishing payment');
+        req.app.locals.logger.trace(`Appeal updated, caseId: ${req.session.appeal.ccdCaseId}, payment status: ${appealUpdated.paymentStatus}`, 'Finishing payment');
 
         req.session.refreshCasesList = true;
         req.session.appeal = {
@@ -504,7 +494,6 @@ function setupCheckAndSendController(middleware: Middleware[], updateAppealServi
   router.get(paths.appealStarted.checkAndSend, middleware, appealOutOfTimeMiddleware, getCheckAndSend(paymentService));
   router.post(paths.appealStarted.checkAndSend, middleware, postCheckAndSend(updateAppealService, paymentService));
   router.get(paths.common.finishPayment, middleware, getFinishPayment(updateAppealService, paymentService));
-  router.get(paths.common.finishPaymentConfirmation, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.appealPaymentConfirmation, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.appealPaymentConfirmationCallback, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.payLater, middleware, getPayLater(paymentService, false));

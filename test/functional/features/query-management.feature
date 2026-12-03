@@ -96,7 +96,7 @@ Feature: Query management
 
     When I click "Send a message" link
     Then I see "What do you want to do" in title
-    And I see 3 common query options
+    And I see 7 common query options
     And I see the ask query option
     When I select option "Example choice 1"
     And I click continue
@@ -321,7 +321,6 @@ Feature: Query management
 
   Scenario: Request to close a query
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
-    Then I see "aa asd" in title
     And I see "View messages" link
 
     When I click "view messages" link

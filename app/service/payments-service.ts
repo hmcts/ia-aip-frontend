@@ -87,9 +87,7 @@ export default class PaymentService {
     if (paymentReference) {
       const paymentDetails = JSON.parse(await this.getPaymentDetails(req, req.session.appeal.paymentReference));
       req.app.locals.logger.trace(`Existing payment - reference: ${paymentReference}, status: ${paymentDetails.status}`, 'Payments Service');
-      if (paymentDetails.status === 'Initiated') {
-        req.app.locals.logger.trace('Payment already initiated, creating new payment', 'Payments Service');
-      } else if (!req.session.appeal.application.refundConfirmationApplied && paymentDetails.status === 'Success') {
+      if (!req.session.appeal.application.refundConfirmationApplied && paymentDetails.status === 'Success') {
         return res.redirect(paths.common.finishPayment);
       }
     }

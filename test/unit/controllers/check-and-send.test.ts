@@ -985,18 +985,6 @@ describe('Check and Send Controller', () => {
       expect(resRedirectSpy.calledWith(paths.appealStarted.checkAndSend)).to.equal(true);
     });
 
-    it('should render payment processing page when status is Initiated', async () => {
-      req.session.appeal.paymentReference = 'aReference';
-      req.session.appeal.appealStatus = 'appealStarted';
-      paymentService.getPaymentDetails = sandbox.stub().resolves(JSON.stringify({ status: 'Initiated' }));
-
-      await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
-
-      expect(res.render).to.have.been.calledWith('appeal-application/payment-processing.njk', {
-        previousPage: paths.appealStarted.checkAndSend
-      });
-    });
-
     it('should redirect to overview when payment status is unknown and appeal already submitted', async () => {
       req.session.appeal.paymentReference = 'aReference';
       req.session.appeal.appealStatus = 'appealSubmitted';

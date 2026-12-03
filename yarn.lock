@@ -6365,7 +6365,7 @@ __metadata:
   linkType: hard
 
 "cross-spawn@npm:7.0.6, cross-spawn@npm:^7.0.0, cross-spawn@npm:^7.0.1, cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
-  version: 7.0.6
+  version: 7.1.0
   resolution: "cross-spawn@npm:7.0.6"
   dependencies:
     path-key: "npm:^3.1.0"
@@ -8718,7 +8718,7 @@ __metadata:
   linkType: hard
 
 "glob@npm:^13.0.0":
-  version: 13.0.6
+  version: 13.0.7
   resolution: "glob@npm:13.0.6"
   dependencies:
     minimatch: "npm:^10.2.2"
@@ -16253,7 +16253,7 @@ __metadata:
   linkType: hard
 
 "webpack-dev-middleware@npm:^7.4.5":
-  version: 7.4.5
+  version: 7.4.6
   resolution: "webpack-dev-middleware@npm:7.4.5"
   dependencies:
     colorette: "npm:^2.0.10"

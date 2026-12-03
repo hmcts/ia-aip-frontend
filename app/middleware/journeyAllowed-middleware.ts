@@ -47,6 +47,8 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
       paths.common.newEvidence,
       paths.common.whyEvidenceLate,
       paths.common.finishPayment,
+      paths.common.appealPaymentConfirmation,
+      paths.common.appealPaymentConfirmationCallback,
       paths.common.payLater,
       paths.common.payImmediately,
       paths.common.confirmationPayment,
@@ -93,7 +95,9 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
     ];
   }
   const allowed: boolean = allowedPaths.includes(currentPath) ||
-    currentPath.startsWith(paths.common.documentViewer);
+    currentPath.startsWith(paths.common.documentViewer) ||
+    (!req.session.isNonLegalRep && currentPath.startsWith('/finish-payment/')) ||
+    (!req.session.isNonLegalRep && currentPath.startsWith('/appeal-payment-confirmation/'));
   if (allowed) {
     return next();
   }

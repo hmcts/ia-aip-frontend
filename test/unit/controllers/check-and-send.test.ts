@@ -544,6 +544,7 @@ describe('Check and Send Controller', () => {
       idam: {
         userDetails: {}
       },
+      params: {},
       app: {
         locals: {
           logger
@@ -566,6 +567,9 @@ describe('Check and Send Controller', () => {
       getPaymentDetails: sandbox.stub().resolves(JSON.stringify({
         status: 'Success',
         status_histories: statusHistories
+      })),
+      getPaymentStatusByInternalReference: sandbox.stub().resolves(JSON.stringify({
+        status: 'Success'
       }))
     } as Partial<PaymentService>;
     renderStub = sandbox.stub();
@@ -915,7 +919,7 @@ describe('Check and Send Controller', () => {
     });
 
     it('should finish a payment and redirect to confirmation', async () => {
-      req.session.appeal.paymentReference = 'aReference';
+      req.params.internalPaymentReference = 'aReference';
       updateAppealService.submitEventRefactored = submitStub.resolves({
         paymentStatus: 'Paid',
         paymentDate: 'aDate',
@@ -935,28 +939,7 @@ describe('Check and Send Controller', () => {
     });
 
     it('should finish a payment and redirect to confirmation pay later', async () => {
-      req.session.appeal.paymentReference = 'aReference';
-      req.session.appeal.appealStatus = 'appealSubmitted';
-      updateAppealService.submitEventRefactored = submitStub.resolves({
-        paymentStatus: 'Paid',
-        paymentDate: 'aDate',
-        isFeePaymentEnabled: 'Yes',
-        application: {
-          refundConfirmationApplied: false
-        }
-      } as Partial<Appeal>);
-
-      await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
-
-      expect(req.session.appeal.paymentStatus).to.deep.equal('Paid');
-      expect(req.session.appeal.paymentDate).to.deep.equal('aDate');
-      expect(req.session.appeal.isFeePaymentEnabled).to.deep.equal('Yes');
-      expect(req.session.appeal.application.refundConfirmationApplied).to.deep.equal(false);
-      expect(resRedirectSpy.calledWith(paths.common.confirmationPayment)).to.equal(true);
-    });
-
-    it('should finish a payment and redirect to confirmation pay later', async () => {
-      req.session.appeal.paymentReference = 'aReference';
+      req.params.internalPaymentReference = 'aReference';
       req.session.appeal.appealStatus = 'appealSubmitted';
       updateAppealService.submitEventRefactored = submitStub.resolves({
         paymentStatus: 'Paid',
@@ -977,22 +960,40 @@ describe('Check and Send Controller', () => {
     });
 
     it('should redirect to check your answers page if payment has failed @finish', async () => {
-      req.session.appeal.paymentReference = 'aReference';
-      paymentService.getPaymentDetails = sandbox.stub().resolves(JSON.stringify({ status: 'Failed' }));
+      req.params.internalPaymentReference = 'aReference';
+      paymentService.getPaymentStatusByInternalReference = sandbox.stub().resolves(JSON.stringify({ status: 'Failed' }));
 
       await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
 
       expect(resRedirectSpy.calledWith(paths.appealStarted.checkAndSend)).to.equal(true);
     });
 
+    it('should redirect to overview when payment status is unknown and appeal already submitted', async () => {
+      req.params.internalPaymentReference = 'aReference';
+      req.session.appeal.appealStatus = 'appealSubmitted';
+      paymentService.getPaymentStatusByInternalReference = sandbox.stub().resolves(JSON.stringify({ status: 'Unknown' }));
+
+      await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
+
+      expect(resRedirectSpy.calledWith(paths.common.overview)).to.equal(true);
+    });
+
     it('should catch exception and call next with the error', async () => {
       const error = new Error('an error');
-      req.session.appeal.paymentReference = 'aReference';
+      req.params.internalPaymentReference = 'aReference';
       updateAppealService.submitEventRefactored = submitStub.throws(error);
 
       await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
 
       expect(next.calledOnceWith(error)).to.equal(true);
+    });
+
+    it('should redirect to check and send when internalPaymentReference is missing', async () => {
+      req.params.internalPaymentReference = undefined;
+
+      await getFinishPayment(updateAppealService as UpdateAppealService, paymentService as PaymentService)(req as Request, res as Response, next);
+
+      expect(resRedirectSpy.calledWith(paths.appealStarted.checkAndSend)).to.equal(true);
     });
   });
 

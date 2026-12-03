@@ -18,7 +18,7 @@ describe('Payments Service', () => {
   let submitStub: sinon.SinonStub;
   let redirectStub: sinon.SinonStub;
   let sandbox: sinon.SinonSandbox;
-  const createCardPaymentResponse = { reference: 'thePaymentReference', _links: { next_url: { href: 'http://govPaymentPayment' } } };
+  const createCardPaymentResponse = { payment_reference: 'thePaymentReference', next_url: 'http://govPaymentPayment' };
   const logger: Logger = new Logger();
 
   beforeEach(() => {
@@ -29,7 +29,8 @@ describe('Payments Service', () => {
       getSecurityHeaders: securityHeadersStub
     };
     updateAppealService = {
-      submitEventRefactored: submitStub
+      submitEventRefactored: submitStub,
+      loadAppealByCaseId: sandbox.stub().resolves()
     };
     paymentService = new PaymentService(authenticationService as AuthenticationService, updateAppealService as UpdateAppealService);
     createCardPaymentStub = sandbox.stub(paymentsApi, 'createCardPayment').resolves(createCardPaymentResponse);
@@ -67,11 +68,13 @@ describe('Payments Service', () => {
     sandbox.restore();
   });
 
-  it('should createCardPayment', async() => {
+  it('should createCardPayment with serviceRequestReference', async() => {
+    req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
     const result = await paymentService.createCardPayment(req as Request, 'theFee');
 
     expect(securityHeadersStub.called).to.equal(true);
     expect(createCardPaymentStub.called).to.equal(true);
+    expect(createCardPaymentStub.firstCall.args[2]).to.equal('theServiceRequestRef');
     expect(submitStub.called).to.equal(true);
     expect(req.session.refreshCasesList).to.equal(true);
     expect(result).to.deep.equal(createCardPaymentResponse);

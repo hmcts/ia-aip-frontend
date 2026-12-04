@@ -6,7 +6,7 @@ import { paths } from '../../paths';
 import UpdateAppealService from '../../service/update-appeal-service';
 import { shouldValidateWhenSaveForLater } from '../../utils/save-for-later-utils';
 import { getConditionalRedirectUrl } from '../../utils/url-utils';
-import { getRedirectPage, hasPendingTimeExtension, nowIsoDate } from '../../utils/utils';
+import { getRedirectPage, getValidQuestionNr, hasPendingTimeExtension, nowIsoDate } from '../../utils/utils';
 import { textAreaValidation } from '../../utils/validations/fields-validations';
 
 function getClarifyingQuestionPage(req: Request, res: Response, next: NextFunction) {
@@ -29,10 +29,15 @@ function getClarifyingQuestionPage(req: Request, res: Response, next: NextFuncti
 function postClarifyingQuestionPage(updateAppealService: UpdateAppealService) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const questionNumber = getValidQuestionNr(req);
+      if (questionNumber === null) {
+        return res.redirect(paths.awaitingClarifyingQuestionsAnswers.questionsList);
+      }
+      const questionId = String(questionNumber);
       if (!shouldValidateWhenSaveForLater(req.body, 'answer','saveForLater')) {
         return getConditionalRedirectUrl(req, res, paths.common.overview + '?saved');
       }
-      const questionOrder = parseInt(req.params.id, 10) - 1;
+      const questionOrder = questionNumber - 1;
       const questions = [ ...req.session.appeal.draftClarifyingQuestionsAnswers ];
       const validationError = textAreaValidation(req.body['answer'], 'answer', i18n.validationErrors.clarifyingQuestions.emptyAnswer);
       if (validationError) {
@@ -40,7 +45,7 @@ function postClarifyingQuestionPage(updateAppealService: UpdateAppealService) {
           previousPage: paths.awaitingClarifyingQuestionsAnswers.questionsList,
           question: {
             ...questions[questionOrder],
-            orderNo: req.params.id
+            orderNo: questionId
           },
           errors: validationError,
           errorList: Object.values(validationError)
@@ -76,7 +81,7 @@ function postClarifyingQuestionPage(updateAppealService: UpdateAppealService) {
         editingMode,
         paths.awaitingClarifyingQuestionsAnswers.checkAndSend,
         req.body.saveForLater,
-        paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceQuestion.replace(':id', req.params.id)
+        paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceQuestion.replace(':id', questionId)
       );
       return res.redirect(redirectPage);
     } catch (error) {

@@ -13,6 +13,7 @@ import {
   getLatestUpdateRemissionDecisionsEventHistory,
   getLatestUpdateTribunalDecisionHistory,
   getStateName,
+  getValidQuestionNr,
   handleNlrStatementValidation,
   hasPendingTimeExtension,
   isRemissionDecisionDecided,
@@ -620,6 +621,34 @@ describe('utils', () => {
       expect(result).to.equal(false);
       expect(req.session.appeal.hasNlrSubmitted).to.be.undefined;
       expect(req.session.appeal.hasNlrSubmitted || 'none').to.equal('none');
+    });
+  });
+
+  describe('getValidQuestionNr', () => {
+    const buildReq = (id: string, questions: string[] = ['Question 1', 'Question 2', 'Question 3']) => ({
+      params: { id },
+      session: {
+        appeal: {
+          draftClarifyingQuestionsAnswers: questions
+        }
+      }
+    } as unknown as Request);
+
+    it('should return the question number when ID is valid', () => {
+      expect(getValidQuestionNr(buildReq('1'))).to.equal(1);
+      expect(getValidQuestionNr(buildReq('3'))).to.equal(3);
+    });
+
+    ['0', '4', '2abc', 'abc', '-1', '1.0', '', '1/../../cases-list', undefined].forEach((invalidId) => {
+      it(`should return null on question ID ${JSON.stringify(invalidId)}`, () => {
+        expect(getValidQuestionNr(buildReq(invalidId))).to.equal(null);
+      });
+    });
+
+    it('should return null when there are no draft questions', () => {
+      expect(getValidQuestionNr(buildReq('1', []))).to.equal(null);
+      const req = { params: { id: '1' }, session: { appeal: {} } } as unknown as Request;
+      expect(getValidQuestionNr(req)).to.equal(null);
     });
   });
 });

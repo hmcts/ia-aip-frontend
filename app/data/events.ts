@@ -275,5 +275,10 @@ export const Events = {
     id: 'markAppealPaid',
     summary: 'Mark appeal as paid',
     description: 'Make a paid'
+  },
+  GENERATE_SERVICE_REQUEST: {
+    id: 'generateServiceRequest',
+    summary: 'Generate service request',
+    description: 'Generate service request for payment'
   }
 };

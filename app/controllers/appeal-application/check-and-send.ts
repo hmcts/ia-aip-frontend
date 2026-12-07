@@ -422,9 +422,9 @@ function getPayLater(paymentService: PaymentService, payingImmediately: boolean)
     try {
       const ccdCaseId = req.session.appeal?.ccdCaseId;
       const appealStatus = req.session.appeal?.appealStatus;
-      const serviceRequestReference = req.session.appeal?.serviceRequestReference || 'SR not created';
+      const serviceRequestReference = req.session.appeal?.serviceRequestReference;
       req.app.locals.logger.trace(
-        `Payment initiated from overview page - ccdCaseId: ${ccdCaseId}, appealStatus: ${appealStatus}, serviceRequestReference: ${serviceRequestReference}, payingImmediately: ${payingImmediately}`,
+        `Payment initiated from overview page - ccdCaseId: ${ccdCaseId}, appealStatus: ${appealStatus}, serviceRequestReference: ${serviceRequestReference || 'Service Request not created'}, payingImmediately: ${payingImmediately}`,
         'Payment initiation'
       );
 
@@ -434,7 +434,11 @@ function getPayLater(paymentService: PaymentService, payingImmediately: boolean)
       req.session.payingImmediately = payingImmediately;
       return await paymentService.initiatePayment(req, res, fee);
     } catch (error) {
-      next(error);
+      req.app.locals.logger.exception(
+        `Payment initiation failed for ccdCaseId: ${req.session.appeal?.ccdCaseId}, error: ${error}`,
+        'Payment initiation'
+      );
+      return res.redirect(`${paths.common.overview}?error=paymentInitiationFailed`);
     }
   };
 }

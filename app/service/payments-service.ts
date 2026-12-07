@@ -15,12 +15,58 @@ export default class PaymentService {
     this.updateAppealService = updateAppealService;
   }
 
+  async generateServiceRequest(req: Request): Promise<string> {
+    const ccdCaseId = req.session.appeal.ccdCaseId;
+    req.app.locals.logger.trace(
+      `Service request reference not found for ccdCaseId: ${ccdCaseId}, generating service request`,
+      'Payments Service'
+    );
+    try {
+      const appealWithServiceRequest: Appeal = await this.updateAppealService.submitEventRefactored(
+        Events.GENERATE_SERVICE_REQUEST,
+        req.session.appeal,
+        req.idam.userDetails.uid,
+        req.cookies['__auth-token'],
+        true
+      );
+      const serviceRequestReference = appealWithServiceRequest.serviceRequestReference;
+      req.session.appeal = {
+        ...req.session.appeal,
+        ...appealWithServiceRequest
+      };
+      req.app.locals.logger.trace(
+        `Service request generated - ccdCaseId: ${ccdCaseId}, serviceRequestReference: ${serviceRequestReference || 'Service Request generation failed'}`,
+        'Payments Service'
+      );
+
+      if (!serviceRequestReference) {
+        req.app.locals.logger.exception(
+          `Service request generation returned empty reference for ccdCaseId: ${ccdCaseId}`,
+          'Payments Service'
+        );
+        throw new Error('Service request generation failed - no reference returned');
+      }
+      return serviceRequestReference;
+    } catch (error) {
+      req.app.locals.logger.exception(
+        `Failed to generate service request for ccdCaseId: ${ccdCaseId}, error: ${error}`,
+        'Payments Service'
+      );
+      throw error;
+    }
+  }
+
   // TODO: use the actual fee to initiate the payment
   async createCardPayment(req: Request, fee) {
     const securityHeaders: SecurityHeaders = await this.authenticationService.getSecurityHeaders(req);
-    const serviceRequestReference = req.session.appeal.serviceRequestReference;
+    let serviceRequestReference = req.session.appeal.serviceRequestReference;
     const ccdCaseId = req.session.appeal.ccdCaseId;
     const appealPaymentConfirmationUrl = getUrl(req.protocol, req.hostname, paths.common.appealPaymentConfirmation.replace(':ccdCaseId', ccdCaseId || ''));
+
+    // If service request reference doesn't exist, generate it using CCD event
+    if (!serviceRequestReference) {
+      serviceRequestReference = await this.generateServiceRequest(req);
+    }
 
     const body = {
       amount: Number(fee.calculated_amount),
@@ -31,7 +77,7 @@ export default class PaymentService {
 
     const event = req.session.appeal.appealStatus === 'appealStarted' ? Events.EDIT_APPEAL : Events.PAYMENT_APPEAL;
     req.app.locals.logger.trace(
-      `Creating card payment - ccdCaseId: ${ccdCaseId}, appealStatus: ${req.session.appeal.appealStatus}, serviceRequestReference: ${serviceRequestReference || 'SR not created'}, event: ${event}`,
+      `Creating card payment - ccdCaseId: ${ccdCaseId}, appealStatus: ${req.session.appeal.appealStatus}, serviceRequestReference: ${serviceRequestReference || 'Service Request not created'}, event: ${event.id}`,
       'Payments Service'
     );
 

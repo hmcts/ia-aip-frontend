@@ -5,6 +5,19 @@
 {% set i18nToUse = i18nTransformed if isNonLegalRep else i18n %}
 
 {% block content %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+  {% if paymentError %}
+    {{ govukErrorSummary({
+      titleText: i18n.validationErrors.errorSummary,
+      errorList: [
+        {
+          text: i18n.validationErrors.paymentInitiationFailed
+        }
+      ]
+    }) }}
+  {% endif %}
+
   <div class="govuk-width-container">
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-two-thirds">

@@ -6,7 +6,6 @@ Feature: Query management
     Then I see "aa asd" in title
     And I see "Send a message" link
     And I see "View messages" link
-    And I see "view messages" link
     And I should see the new message banner
     And I check page accessibility
 
@@ -90,13 +89,12 @@ Feature: Query management
     Then I see "aa asd" in title
     And I see "Send a message" link
     And I see "View messages" link
-    And I see "view messages" link
     And I should see the new message banner
     And I check page accessibility
 
     When I click "Send a message" link
     Then I see "What do you want to do" in title
-    And I see 7 common query options
+    And I see 8 common query options
     And I see the ask query option
     When I select option "Example choice 1"
     And I click continue
@@ -134,7 +132,6 @@ Feature: Query management
     Then I see "aa asd" in title
     And I see "Send a message" link
     And I see "View messages" link
-    And I see "view messages" link
     And I should see the new message banner
 
     When I click "Send a message" link
@@ -251,7 +248,7 @@ Feature: Query management
     Then I see "aa asd" in title
     And I see "View messages" link
 
-    When I click "view messages" link
+    When I click "View messages" link
     Then I see "View messages" in title
     And I should see the queries table with 5 queries
 
@@ -323,7 +320,7 @@ Feature: Query management
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
     And I see "View messages" link
 
-    When I click "view messages" link
+    When I click "View messages" link
     Then I see "View messages" in title
     And I should see the queries table with 5 queries
 

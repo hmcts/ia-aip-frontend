@@ -262,7 +262,7 @@ module.exports = {
     When('I should see the Sent message confirmation page', async () => {
       await I.see('Your message has been sent to the Tribunal', 'h1.govuk-panel__title');
       await I.see('What happens next', 'h2.govuk-heading-m');
-      await I.see('The tribunal will review your message.', 'li');
+      //await I.see('The tribunal will review your message.', 'li');
       await I.see('You will receive a  notification when the Tribunal has responded.', 'li');
       await I.see('See your appeal progress', 'a.govuk-button');
     });

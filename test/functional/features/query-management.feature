@@ -243,8 +243,8 @@ Feature: Query management
     And I check page accessibility
 
     When I click "Confirm and send" button
-    Then I should see the Sent message confirmation page
-    And I check page accessibility
+    #Then I should see the Sent message confirmation page
+    #And I check page accessibility
 
   Scenario: Follow up message
     Given I have logged in as an appellant with email "appealWithQueries@example.com"

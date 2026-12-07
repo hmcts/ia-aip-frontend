@@ -92,38 +92,69 @@ Feature: Query management
     And I should see the new message banner
     And I check page accessibility
 
+
     When I click "Send a message" link
     Then I see "What do you want to do" in title
     And I see 8 common query options
     And I see the ask query option
-    When I select option "Example choice 1"
+    When I select option "I want an update on my appeal"
     And I click continue
-    Then I see "Some example title 1" in title
-    And I see "An example of a p tag in use" as a "p" element
-    And I see "example of a list item 1" as a "li" element
-    And I see "example of a list item 2" as a "li" element
-    And I see "example of a third list item" as a "li" element
-    And I see "example of bold p tag" as a "strong" element
-    And I see "example of italic p tag" as a "em" element
-    And I see "example of a link open in new tab" as a "a" element
-    And I see "example of a link open in same tab" as a "a" element
+    Then I see "I want an update on my appeal" in title
+    And I see "Sign in to your appeal account to check your timeline and see if there are any actions in the" as a "p" element
+    And I see "Before sending us a message, please:" as a "p" element
+    And I see "Check your appeal timeline for recent updates." as a "li" element
+    And I see "Check your emails and letters from the Tribunal." as a "li" element
+    And I see "Check if you have been given a hearing date." as a "li" element
+    And I see "Check if a decision has been issued." as a "li" element
+    And I see "For information about the appeal process, visit GOV.UK:" as a "p" element
+    And I see "Appeal against a visa or immigration decision" as a "a" element
+    And I see "If there's a hearing" as a "a" element
+    And I see "Get a decision" as a "a" element
+    And I see "Please note:" as a "strong" element
+    And I see "The Tribunal will contact you if any action is required." as a "li" element
+    And I see "If a hearing has been arranged, you will receive the details by email or letter." as a "li" element
+    And I see "A decision is not usually available immediately after a hearing." as a "li" element
+    And I see "Decision times vary depending on the circumstances of each appeal." as a "li" element
+    And I see "Send us a message" as a "strong" element
+    And I see "If you still need help, tell us what update you are looking for." as a "p" element
     And I see the anything else section
     And I check page accessibility
 
     When I click the back button
-    When I select option "Example choice 2"
+    When I select option "I need help with a non-legal representative"
     And I click continue
-    Then I see "Some example title 2" in title
-    And I see "An example of a p tag in use" as a "p" element
-    And I see "some body text for second paragraph" as a "p" element
+    Then I see "I need help with a non-legal representative" in title
+    And I see "Use this option if your question is about someone helping you with your appeal who is not a legal representative." as a "p" element
+    And I see "Before sending us a message, please:" as a "strong" element
+    And I see "Check that the person helping you has created an account." as a "li" element
+    And I see "Ask them to check their email inbox and junk folder." as a "li" element
+    And I see "Check that the email address you provided is correct." as a "li" element
+    And I see "Please note" as a "strong" element
+    And I see "You can add or remove a non-legal representative during your appeal." as a "li" element
+    And I see "You remain responsible for your appeal." as a "li" element
+    And I see "Both you and your non-legal representative may receive updates about the appeal." as a "li" element
+    And I see "Send us a message" as a "strong" element
+    And I see "Tell us what help you need and provide any relevant details." as a "p" element
     And I see the anything else section
     And I check page accessibility
 
+
     When I click the back button
-    When I select option "A third example choice"
+    When I select option "I need help with evidence or documents"
     And I click continue
-    Then I see "Some third example title" in title
-    And I see "Some body text" as a "p" element
+    Then I see "I need help with evidence or documents" in title
+    And I see "Use this option if your question is about documents or evidence for your appeal." as a "p" element
+    And I see "Before sending a message, please:" as a "strong" element
+    And I see "Make sure your document is in a supported format." as a "li" element
+    And I see "Check that the document uploaded successfully using ‘view documents’ link." as a "li" element
+    And I see "Try uploading the document again." as a "li" element
+    And I see "Try using a different browser if you are experiencing problems." as a "li" element
+    And I see "Please note" as a "strong" element
+    And I see "Upload documents through your online appeal account using the" as a "li" element
+    And I see "Keep a copy of any documents you submit." as a "li" element
+    And I see "Large files may take longer to upload." as a "li" element
+    And I see "Send us a message" as a "strong" element
+    And I see "If you still need help, send us a message and tell us what problem you are having with your documents." as a "p" element
     And I see the anything else section
     And I check page accessibility
 

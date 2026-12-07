@@ -420,6 +420,14 @@ function postCheckAndSend(updateAppealService: UpdateAppealService, paymentServi
 function getPayLater(paymentService: PaymentService, payingImmediately: boolean) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const ccdCaseId = req.session.appeal?.ccdCaseId;
+      const appealStatus = req.session.appeal?.appealStatus;
+      const serviceRequestReference = req.session.appeal?.serviceRequestReference || 'SR not created';
+      req.app.locals.logger.trace(
+        `Payment initiated from overview page - ccdCaseId: ${ccdCaseId}, appealStatus: ${appealStatus}, serviceRequestReference: ${serviceRequestReference}, payingImmediately: ${payingImmediately}`,
+        'Payment initiation'
+      );
+
       const paymentsFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.CARD_PAYMENTS, false);
       if (!paymentsFlag) return res.redirect(paths.common.overview);
       const fee = getFee(req.session.appeal);
@@ -440,7 +448,7 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
       const internalPaymentReference = req.params.internalPaymentReference;
 
       if (!internalPaymentReference) {
-        req.app.locals.logger.exception('Payment reference not found', 'Finishing payment');
+        req.app.locals.logger.exception(`Payment reference not found, caseId: ${req.session.appeal.ccdCaseId}`, 'Finishing payment');
         return res.redirect(paths.appealStarted.checkAndSend);
       }
 

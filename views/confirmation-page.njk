@@ -2,6 +2,18 @@
 {% set pageTitleName = i18n.pages.successPage.title %}
 {% block content %}
 {% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+  {% if serviceRequestError %}
+    {{ govukErrorSummary({
+      titleText: i18n.validationErrors.errorSummary,
+      errorList: [
+        {
+          text: i18n.validationErrors.serviceRequestNotCreated
+        }
+      ]
+    }) }}
+  {% endif %}
 
   {% if appealWithRemissionOption and late %}
     {% set panelTitle = i18n.pages.successPage.withRemissionOptionAndLate.panel %}

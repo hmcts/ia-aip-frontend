@@ -29,9 +29,11 @@ export default class PaymentService {
       'return-url': appealPaymentConfirmationUrl
     };
 
-    req.app.locals.logger.trace(`Creating card payment - ccdCaseId: ${ccdCaseId}, serviceRequestReference: ${serviceRequestReference}`, 'Payments Service');
-
     const event = req.session.appeal.appealStatus === 'appealStarted' ? Events.EDIT_APPEAL : Events.PAYMENT_APPEAL;
+    req.app.locals.logger.trace(
+      `Creating card payment - ccdCaseId: ${ccdCaseId}, appealStatus: ${req.session.appeal.appealStatus}, serviceRequestReference: ${serviceRequestReference || 'SR not created'}, event: ${event}`,
+      'Payments Service'
+    );
 
     const results = await paymentApi.createCardPayment(securityHeaders, body, serviceRequestReference);
 

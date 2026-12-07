@@ -29,7 +29,8 @@ describe('Confirmation Page Controller', () => {
         appeal: {
           application: {
             contactDetails: {}
-          }
+          },
+          hasServiceRequestAlready: 'Yes'
         }
       } as Partial<Appeal>,
       cookies: {},
@@ -80,7 +81,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -102,7 +104,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -123,7 +126,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: true,
       paPayNow: false,
       eaHuEu: false,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -144,7 +148,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: false,
       eaHuEu: false,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -164,7 +169,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: false,
       eaHuEu: true,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -184,7 +190,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: false,
       eaHuEu: true,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -204,7 +211,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: false,
       eaHuEu: true,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -225,7 +233,79 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
+    });
+  });
+
+  it('getConfirmationPage should render with serviceRequestError true when no serviceRequestReference and hasServiceRequestAlready is not Yes', () => {
+    const { appeal } = req.session;
+    appeal.application.isAppealLate = false;
+    appeal.appealStatus = States.APPEAL_SUBMITTED.id;
+    appeal.application.appealType = 'protection';
+    appeal.paAppealTypeAipPaymentOption = 'payNow';
+    appeal.hasServiceRequestAlready = 'No';
+    appeal.serviceRequestReference = undefined;
+
+    getConfirmationPage(req as Request, res as Response, next);
+    expect(renderStub.calledOnce).to.equal(true);
+    expectRenderedCalledOnceWithArgs(renderStub, 'confirmation-page.njk', {
+      date: addDaysToDate(5),
+      dateOutOfCountryAppeal: addDaysToDate(14),
+      hasNlr: false,
+      late: false,
+      paPayLater: false,
+      paPayNow: true,
+      eaHuEu: false,
+      appealWithRemissionOption: false,
+      serviceRequestError: true
+    });
+  });
+
+  it('getConfirmationPage should render with serviceRequestError false when serviceRequestReference exists', () => {
+    const { appeal } = req.session;
+    appeal.application.isAppealLate = false;
+    appeal.appealStatus = States.APPEAL_SUBMITTED.id;
+    appeal.application.appealType = 'protection';
+    appeal.paAppealTypeAipPaymentOption = 'payNow';
+    appeal.hasServiceRequestAlready = 'No';
+    appeal.serviceRequestReference = 'SR-12345-67890';
+
+    getConfirmationPage(req as Request, res as Response, next);
+    expect(renderStub.calledOnce).to.equal(true);
+    expectRenderedCalledOnceWithArgs(renderStub, 'confirmation-page.njk', {
+      date: addDaysToDate(5),
+      dateOutOfCountryAppeal: addDaysToDate(14),
+      hasNlr: false,
+      late: false,
+      paPayLater: false,
+      paPayNow: true,
+      eaHuEu: false,
+      appealWithRemissionOption: false,
+      serviceRequestError: false
+    });
+  });
+
+  it('getConfirmationPage should render with serviceRequestError false for appeal types that do not require payment', () => {
+    const { appeal } = req.session;
+    appeal.application.isAppealLate = false;
+    appeal.appealStatus = States.APPEAL_SUBMITTED.id;
+    appeal.application.appealType = 'deprivation';
+    appeal.hasServiceRequestAlready = 'No';
+    appeal.serviceRequestReference = undefined;
+
+    getConfirmationPage(req as Request, res as Response, next);
+    expect(renderStub.calledOnce).to.equal(true);
+    expectRenderedCalledOnceWithArgs(renderStub, 'confirmation-page.njk', {
+      date: addDaysToDate(5),
+      dateOutOfCountryAppeal: addDaysToDate(14),
+      hasNlr: false,
+      late: false,
+      paPayLater: false,
+      paPayNow: false,
+      eaHuEu: false,
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 
@@ -422,7 +502,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: true
+      appealWithRemissionOption: true,
+      serviceRequestError: false
     });
   });
 
@@ -443,7 +524,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: true
+      appealWithRemissionOption: true,
+      serviceRequestError: false
     });
   });
 
@@ -466,7 +548,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: true
+      appealWithRemissionOption: true,
+      serviceRequestError: false
     });
   });
 
@@ -487,7 +570,8 @@ describe('Confirmation Page Controller', () => {
       paPayLater: false,
       paPayNow: true,
       eaHuEu: false,
-      appealWithRemissionOption: false
+      appealWithRemissionOption: false,
+      serviceRequestError: false
     });
   });
 

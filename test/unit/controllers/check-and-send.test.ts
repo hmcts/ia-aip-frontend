@@ -1011,7 +1011,7 @@ describe('Check and Send Controller', () => {
       expect(initiatePaymentStub.called).to.equal(true);
     });
 
-    it('should atch exception and call next with the error', async () => {
+    it('should catch exception and redirect to overview with error', async () => {
       req.session.appeal.application.decisionHearingFeeOption = 'decisionWithHearing';
       req.session.appeal.feeWithHearing = '144';
       const error = new Error('an error');
@@ -1020,7 +1020,7 @@ describe('Check and Send Controller', () => {
 
       await getPayLater(paymentService as PaymentService, false)(req as Request, res as Response, next);
 
-      expect(next.calledOnceWith(error)).to.equal(true);
+      expect(res.redirect.calledOnceWith('/appeal-overview?error=paymentInitiationFailed')).to.equal(true);
     });
   });
 });

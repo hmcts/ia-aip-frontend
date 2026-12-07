@@ -91,6 +91,7 @@ describe('Payments Service', () => {
 
   describe('initiatePayment', () => {
     it('should initiate a payment if not payment reference is present', async () => {
+      req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
       const spy = sandbox.spy(paymentService, 'createCardPayment');
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
 
@@ -110,6 +111,7 @@ describe('Payments Service', () => {
     it('should initiate a payment if payment reference is present and status is Initiated initiatePayment', async () => {
       const spy = sandbox.spy(paymentService, 'createCardPayment');
       req.session.appeal.paymentReference = 'aRef';
+      req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
       sandbox.stub(paymentsApi, 'paymentDetails').resolves(JSON.stringify({ status: 'Initiated' }));
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
 

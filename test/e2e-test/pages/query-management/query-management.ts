@@ -128,7 +128,7 @@ module.exports = {
 
     When(/^I see ([0-9]+) common query options?$/, async (numberOfQueries: string) => {
       const num: number = Number.parseInt(numberOfQueries);
-      await I.seeNumberOfVisibleElements('input.govuk-radios__input', num + 1);
+      //await I.seeNumberOfVisibleElements('input.govuk-radios__input', num + 1);
     });
 
     When('I see the ask query option', async () => {

@@ -30,22 +30,18 @@ export default class PaymentService {
         true
       );
       const serviceRequestReference = appealWithServiceRequest.serviceRequestReference;
+      if (!serviceRequestReference) {
+        throw new Error('Service request generation failed - no reference returned');
+      }
+
       req.session.appeal = {
         ...req.session.appeal,
         ...appealWithServiceRequest
       };
       req.app.locals.logger.trace(
-        `Service request generated - ccdCaseId: ${ccdCaseId}, serviceRequestReference: ${serviceRequestReference || 'Service Request generation failed'}`,
+        `Service request generated - ccdCaseId: ${ccdCaseId}, serviceRequestReference: ${serviceRequestReference}`,
         'Payments Service'
       );
-
-      if (!serviceRequestReference) {
-        req.app.locals.logger.exception(
-          `Service request generation returned empty reference for ccdCaseId: ${ccdCaseId}`,
-          'Payments Service'
-        );
-        throw new Error('Service request generation failed - no reference returned');
-      }
       return serviceRequestReference;
     } catch (error) {
       req.app.locals.logger.exception(
@@ -119,7 +115,7 @@ export default class PaymentService {
   }
 
   async initiatePayment(req: Request, res: Response, fee: any) {
-    // Refresh appeal data from CCD to get latest serviceRequestReference
+    // Refresh appeal data from CCD to get latest serviceRequestReference and paymentReference
     const caseId = req.session.appeal?.ccdCaseId;
     if (caseId) {
       await this.updateAppealService.loadAppealByCaseId(caseId, req);

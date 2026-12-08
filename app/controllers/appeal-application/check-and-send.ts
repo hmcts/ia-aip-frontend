@@ -420,29 +420,8 @@ function postCheckAndSend(updateAppealService: UpdateAppealService, paymentServi
 function getPayLater(paymentService: PaymentService, payingImmediately: boolean) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const ccdCaseId = req.session.appeal?.ccdCaseId;
-      const appealStatus = req.session.appeal?.appealStatus;
-      let serviceRequestReference = req.session.appeal?.serviceRequestReference;
-      req.app.locals.logger.trace(
-        `Payment initiated from overview page - ccdCaseId: ${ccdCaseId}, appealStatus: ${appealStatus}, serviceRequestReference: ${serviceRequestReference || 'Service Request not created'}, payingImmediately: ${payingImmediately}`,
-        'Payment initiation'
-      );
-
       const paymentsFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.CARD_PAYMENTS, false);
       if (!paymentsFlag) return res.redirect(paths.common.overview);
-
-      // If service request reference doesn't exist, generate it first
-      if (!serviceRequestReference) {
-        try {
-          serviceRequestReference = await paymentService.generateServiceRequest(req);
-        } catch (serviceRequestError) {
-          req.app.locals.logger.exception(
-            `Service request creation failed for ccdCaseId: ${ccdCaseId}, error: ${serviceRequestError}`,
-            'Payment initiation'
-          );
-          return res.redirect(`${paths.common.overview}?error=serviceRequestNotCreated`);
-        }
-      }
 
       const fee = getFee(req.session.appeal);
       req.session.payingImmediately = payingImmediately;
@@ -452,7 +431,9 @@ function getPayLater(paymentService: PaymentService, payingImmediately: boolean)
         `Payment initiation failed for ccdCaseId: ${req.session.appeal?.ccdCaseId}, error: ${error}`,
         'Payment initiation'
       );
-      return res.redirect(`${paths.common.overview}?error=paymentInitiationFailed`);
+      const errorMessage = error instanceof Error ? error.message : '';
+      const errorType = errorMessage.includes('Service request generation failed') ? 'serviceRequestNotCreated' : 'paymentInitiationFailed';
+      return res.redirect(`${paths.common.overview}?error=${errorType}`);
     }
   };
 }

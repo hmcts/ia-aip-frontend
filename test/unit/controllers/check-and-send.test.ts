@@ -1006,6 +1006,7 @@ describe('Check and Send Controller', () => {
       req.session.appeal.application.decisionHearingFeeOption = 'decisionWithHearing';
       req.session.appeal.feeWithHearing = '144';
       req.session.appeal.feeCode = 'aCode';
+      req.session.appeal.serviceRequestReference = 'existing-ref';
       await getPayLater(paymentService as PaymentService, false)(req as Request, res as Response, next);
 
       expect(initiatePaymentStub.called).to.equal(true);
@@ -1014,6 +1015,7 @@ describe('Check and Send Controller', () => {
     it('should catch exception and redirect to overview with error', async () => {
       req.session.appeal.application.decisionHearingFeeOption = 'decisionWithHearing';
       req.session.appeal.feeWithHearing = '144';
+      req.session.appeal.serviceRequestReference = 'existing-ref';
       const error = new Error('an error');
       paymentService.initiatePayment = initiatePaymentStub.throws(error);
       updateAppealService.submitEventRefactored = submitStub.throws(error);
@@ -1021,6 +1023,48 @@ describe('Check and Send Controller', () => {
       await getPayLater(paymentService as PaymentService, false)(req as Request, res as Response, next);
 
       expect(res.redirect.calledOnceWith('/appeal-overview?error=paymentInitiationFailed')).to.equal(true);
+    });
+
+    it('should generate service request if serviceRequestReference does not exist', async () => {
+      req.session.appeal.application.decisionHearingFeeOption = 'decisionWithHearing';
+      req.session.appeal.feeWithHearing = '144';
+      req.session.appeal.feeCode = 'aCode';
+      req.session.appeal.serviceRequestReference = undefined;
+      const generateServiceRequestStub = sandbox.stub().resolves('generated-ref-123');
+      paymentService.generateServiceRequest = generateServiceRequestStub;
+
+      await getPayLater(paymentService as PaymentService, false)(req as Request, res as Response, next);
+
+      expect(generateServiceRequestStub.called).to.equal(true);
+      expect(initiatePaymentStub.called).to.equal(true);
+    });
+
+    it('should not generate service request if serviceRequestReference already exists', async () => {
+      req.session.appeal.application.decisionHearingFeeOption = 'decisionWithHearing';
+      req.session.appeal.feeWithHearing = '144';
+      req.session.appeal.feeCode = 'aCode';
+      req.session.appeal.serviceRequestReference = 'existing-ref-456';
+      const generateServiceRequestStub = sandbox.stub().resolves('generated-ref-123');
+      paymentService.generateServiceRequest = generateServiceRequestStub;
+
+      await getPayLater(paymentService as PaymentService, false)(req as Request, res as Response, next);
+
+      expect(generateServiceRequestStub.called).to.equal(false);
+      expect(initiatePaymentStub.called).to.equal(true);
+    });
+
+    it('should redirect to overview with serviceRequestNotCreated error when service request generation fails', async () => {
+      req.session.appeal.application.decisionHearingFeeOption = 'decisionWithHearing';
+      req.session.appeal.feeWithHearing = '144';
+      req.session.appeal.serviceRequestReference = undefined;
+      const error = new Error('service request generation failed');
+      const generateServiceRequestStub = sandbox.stub().throws(error);
+      paymentService.generateServiceRequest = generateServiceRequestStub;
+
+      await getPayLater(paymentService as PaymentService, false)(req as Request, res as Response, next);
+
+      expect(res.redirect.calledOnceWith('/appeal-overview?error=serviceRequestNotCreated')).to.equal(true);
+      expect(initiatePaymentStub.called).to.equal(false);
     });
   });
 });

@@ -219,7 +219,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -318,7 +319,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateIsSamePerson,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -418,7 +420,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -482,7 +485,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -546,7 +550,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addAnotherNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -618,7 +623,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -690,7 +696,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -776,7 +783,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 
@@ -884,7 +892,8 @@ describe('Confirmation Page Controller', () => {
       updateNlrPath: paths.nonLegalRep.updateName,
       addNonLegalRepPath: paths.nonLegalRep.addNonLegalRep,
       previousPageText: i18n.components.back.backToCasesList,
-      paymentError: false
+      paymentError: false,
+      serviceRequestError: false
     });
   });
 

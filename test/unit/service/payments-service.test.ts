@@ -101,6 +101,7 @@ describe('Payments Service', () => {
 
     it('should initiate a payment if payment reference is present and status is Success initiatePayment', async () => {
       req.session.appeal.paymentReference = 'aRef';
+      req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
       req.session.appeal.application.refundConfirmationApplied = false;
       sandbox.stub(paymentsApi, 'paymentDetails').resolves(JSON.stringify({ status: 'Success' }));
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
@@ -116,6 +117,19 @@ describe('Payments Service', () => {
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
 
       expect(spy.called).to.equal(true);
+      expect(redirectStub.calledWith('http://govPaymentPayment')).to.equal(true);
+    });
+
+    it('should generate service request if serviceRequestReference does not exist', async () => {
+      req.session.appeal.serviceRequestReference = undefined;
+      submitStub.resolves({ serviceRequestReference: 'generatedServiceRequestRef' });
+      const generateSpy = sandbox.spy(paymentService, 'generateServiceRequest');
+      const createCardSpy = sandbox.spy(paymentService, 'createCardPayment');
+
+      await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
+
+      expect(generateSpy.called).to.equal(true);
+      expect(createCardSpy.called).to.equal(true);
       expect(redirectStub.calledWith('http://govPaymentPayment')).to.equal(true);
     });
   });

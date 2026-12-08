@@ -59,14 +59,9 @@ export default class PaymentService {
   // TODO: use the actual fee to initiate the payment
   async createCardPayment(req: Request, fee) {
     const securityHeaders: SecurityHeaders = await this.authenticationService.getSecurityHeaders(req);
-    let serviceRequestReference = req.session.appeal.serviceRequestReference;
+    const serviceRequestReference = req.session.appeal.serviceRequestReference;
     const ccdCaseId = req.session.appeal.ccdCaseId;
     const appealPaymentConfirmationUrl = getUrl(req.protocol, req.hostname, paths.common.appealPaymentConfirmation.replace(':ccdCaseId', ccdCaseId || ''));
-
-    // If service request reference doesn't exist, generate it using CCD event
-    if (!serviceRequestReference) {
-      serviceRequestReference = await this.generateServiceRequest(req);
-    }
 
     const body = {
       amount: Number(fee.calculated_amount),
@@ -128,6 +123,11 @@ export default class PaymentService {
     const caseId = req.session.appeal?.ccdCaseId;
     if (caseId) {
       await this.updateAppealService.loadAppealByCaseId(caseId, req);
+    }
+
+    // If service request reference doesn't exist, generate it
+    if (!req.session.appeal?.serviceRequestReference) {
+      await this.generateServiceRequest(req);
     }
 
     req.app.locals.logger.trace(`Initiating payment for ccdCaseId: ${req.session.appeal?.ccdCaseId}`, 'Payments Service');

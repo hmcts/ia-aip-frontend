@@ -422,7 +422,7 @@ function getPayLater(paymentService: PaymentService, payingImmediately: boolean)
     try {
       const ccdCaseId = req.session.appeal?.ccdCaseId;
       const appealStatus = req.session.appeal?.appealStatus;
-      const serviceRequestReference = req.session.appeal?.serviceRequestReference;
+      let serviceRequestReference = req.session.appeal?.serviceRequestReference;
       req.app.locals.logger.trace(
         `Payment initiated from overview page - ccdCaseId: ${ccdCaseId}, appealStatus: ${appealStatus}, serviceRequestReference: ${serviceRequestReference || 'Service Request not created'}, payingImmediately: ${payingImmediately}`,
         'Payment initiation'
@@ -430,6 +430,20 @@ function getPayLater(paymentService: PaymentService, payingImmediately: boolean)
 
       const paymentsFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.CARD_PAYMENTS, false);
       if (!paymentsFlag) return res.redirect(paths.common.overview);
+
+      // If service request reference doesn't exist, generate it first
+      if (!serviceRequestReference) {
+        try {
+          serviceRequestReference = await paymentService.generateServiceRequest(req);
+        } catch (serviceRequestError) {
+          req.app.locals.logger.exception(
+            `Service request creation failed for ccdCaseId: ${ccdCaseId}, error: ${serviceRequestError}`,
+            'Payment initiation'
+          );
+          return res.redirect(`${paths.common.overview}?error=serviceRequestNotCreated`);
+        }
+      }
+
       const fee = getFee(req.session.appeal);
       req.session.payingImmediately = payingImmediately;
       return await paymentService.initiatePayment(req, res, fee);

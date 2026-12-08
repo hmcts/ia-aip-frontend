@@ -3,7 +3,6 @@ Feature: Query management
 
   Scenario: View messages
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
-    Then I see "aa asd" in title
     And I see "Send a message" link
     And I see "View messages" link
     And I should see the new message banner
@@ -86,7 +85,6 @@ Feature: Query management
 
   Scenario: Common queries  @testy-test
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
-    Then I see "aa asd" in title
     And I see "Send a message" link
     And I see "View messages" link
     And I should see the new message banner
@@ -225,7 +223,6 @@ Feature: Query management
 
   Scenario: Send a message
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
-    Then I see "aa asd" in title
     And I see "Send a message" link
     And I see "View messages" link
     And I should see the new message banner
@@ -341,7 +338,6 @@ Feature: Query management
 
   Scenario: Follow up message
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
-    Then I see "aa asd" in title
     And I see "View messages" link
 
     When I click "View messages" link

@@ -158,6 +158,68 @@ Feature: Query management
     And I see the anything else section
     And I check page accessibility
 
+    When I select option "I need help with a legal representative"
+    And I click continue
+    Then I see "I need help with a legal representative" in title
+    And I see "Use this option if your question is about a legal representative." as a "p" element
+    And I see "Examples include:" as a "strong" element
+    And I see "Appointing a legal representative." as a "li" element
+    And I see "Find legal advice and information: Going to court - GOV.UK" as a "a" element
+    And I see "Your legal representative no longer acting for you." as a "li" element
+    And I see "Managing your appeal yourself." as a "li" element
+    And I see "For information about the appeal process, visit GOV.UK:" as a "p" element
+    And I see "Find legal advice and information: Overview - GOV.UK" as a "a" element
+    And I see "Please note:" as a "strong" element
+    And I see "You can continue your appeal without a legal representative." as a "li" element
+    And I see "Represent yourself in court: Overview - GOV.UK" as a "a" element
+    And I see "If your legal representative stops acting for you, make sure your contact details are up to date." as a "li" element
+    And I see "If you appoint a new legal representative, they may need a share code to access your appeal." as a "li" element
+    And I see "Send us a message" as a "strong" element
+    And I see "If you still need help, send us a message and tell us what help you need with your legal representative." as a "p" element
+    And I see the anything else section
+    And I check page accessibility
+
+    When I select option "I want to make a request about my appeal"
+    And I click continue
+    Then I see "I want to make a request about my appeal" in title
+    And I see "You can make a request about your appeal through your online appeal account by clicking ‘ask for something else’ link." as a "p" element
+    And I see "Examples include:" as a "strong" element
+    And I see "Asking for more time." as a "li" element
+    And I see "Requesting a change to a hearing date." as a "li" element
+    And I see "Asking for your appeal to be treated urgently." as a "li" element
+    And I see "Before sending a message, please:" as a "strong" element
+    And I see "Explain what you are requesting." as a "li" element
+    And I see "Explain why you are making the request." as a "li" element
+    And I see "Upload any supporting evidence." as a "li" element
+    And I see "Please note:" as a "strong" element
+    And I see "Each request is considered on its own circumstances." as a "li" element
+    And I see "Sending a request does not mean it will be approved." as a "li" element
+    And I see "We may ask you for further information before a decision is made." as a "li" element
+    And I see "Send us a message" as a "strong" element
+    And I see "If you still need help, send us a message and explain what you would like us to consider." as a "p" element
+    And I see the anything else section
+    And I check page accessibility
+
+    When I select option "I need help finding my share code"
+    And I click continue
+    Then I see "I need help finding my share code" in title
+    And I see "Get help with how you can find your share code." as a "p" element
+    And I see "Before sending us a message, please:" as a "strong" element
+    And I see "Check whether you can find your share code through the Home Office service." as a "li" element
+    And I see "Please note that the Tribunal does not hold information about your share code." as a "li" element
+    And I see "Please contact the Home Office to:" as a "strong" element
+    And I see "View and prove your immigration status." as a "li" element
+    And I see "Get a share code." as a "li" element
+    And I see "Get help accessing your eVisa." as a "li" element
+    And I see "Use the GOV.UK service:" as a "p" element
+    And I see "https://www.gov.uk/view-prove-immigration-status" as a "a" element
+    And I see "If you need further help, contact the Home Office on" as a "p" element
+    And I see "0300 790 6268." as a "strong" element
+    And I see "Send us a message" as a "strong" element
+    And I see "If you still need help, send us a message and tell us how we can help." as a "p" element
+    And I see the anything else section
+    And I check page accessibility
+
   Scenario: Send a message
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
     Then I see "aa asd" in title

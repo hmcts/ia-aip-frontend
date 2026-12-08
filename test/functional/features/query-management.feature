@@ -158,7 +158,7 @@ Feature: Query management
     And I see the anything else section
     And I check page accessibility
 
-
+    When I click the back button
     When I select option "I need help with a legal representative"
     And I click continue
     Then I see "I need help with a legal representative" in title

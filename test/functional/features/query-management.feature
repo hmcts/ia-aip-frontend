@@ -180,6 +180,7 @@ Feature: Query management
     And I see the anything else section
     And I check page accessibility
 
+    When I click the back button
     When I select option "I want to make a request about my appeal"
     And I click continue
     Then I see "I want to make a request about my appeal" in title
@@ -201,6 +202,7 @@ Feature: Query management
     And I see the anything else section
     And I check page accessibility
 
+    When I click the back button
     When I select option "I need help finding my share code"
     And I click continue
     Then I see "I need help finding my share code" in title

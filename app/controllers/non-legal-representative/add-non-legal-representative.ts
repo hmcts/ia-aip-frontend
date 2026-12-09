@@ -225,7 +225,7 @@ function getNlrName(req: Request, res: Response, next: NextFunction) {
     const nlrGivenNames = nlrDetails?.givenNames || (isSponsorSameAsNlr ? req.session.appeal?.application?.sponsorGivenNames : '');
     const nlrFamilyName = nlrDetails?.familyName || (isSponsorSameAsNlr ? req.session.appeal?.application?.sponsorFamilyName : '');
     if (isSponsorSameAsNlr) {
-      console.log('Sponsor details copied to NLR - Name:', {
+      console.info('Sponsor details copied to NLR - Name:', {
         sponsorGivenNames: req.session.appeal?.application?.sponsorGivenNames,
         sponsorFamilyName: req.session.appeal?.application?.sponsorFamilyName,
         nlrGivenNames,
@@ -292,7 +292,7 @@ function getNlrAddress(req: Request, res: Response, next: NextFunction) {
     if (isSponsorSameAsNlr) {
       const sponsorAddress = req.session.appeal?.application?.sponsorAddress;
       const nlrAddressUk = req.session.appeal?.nlrDetails?.addressUk;
-      console.log('Sponsor details copied to NLR - Address:', {
+      console.info('Sponsor details copied to NLR - Address:', {
         sponsorAddress,
         nlrAddressUk,
         addressUsed: nlrAddressUk || sponsorAddress
@@ -503,7 +503,7 @@ function postCheckAndSend(updateAppealService: UpdateAppealService) {
       const address = nlrDetails?.address;
       const addressUk = nlrDetails?.addressUk;
 
-      console.log('PostCheckAndSend - Sponsor details:', {
+      console.info('PostCheckAndSend - Sponsor details:', {
         isSponsorSameAsNlr,
         hasSponsor: req.session.appeal?.application?.hasSponsor,
         sponsorGivenNames: req.session.appeal?.application?.sponsorGivenNames,

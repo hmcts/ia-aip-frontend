@@ -224,6 +224,14 @@ function getNlrName(req: Request, res: Response, next: NextFunction) {
     const nlrDetails = req.session?.appeal?.nlrDetails;
     const nlrGivenNames = nlrDetails?.givenNames || (isSponsorSameAsNlr ? req.session.appeal?.application?.sponsorGivenNames : '');
     const nlrFamilyName = nlrDetails?.familyName || (isSponsorSameAsNlr ? req.session.appeal?.application?.sponsorFamilyName : '');
+    if (isSponsorSameAsNlr) {
+      console.log('Sponsor details copied to NLR - Name:', {
+        sponsorGivenNames: req.session.appeal?.application?.sponsorGivenNames,
+        sponsorFamilyName: req.session.appeal?.application?.sponsorFamilyName,
+        nlrGivenNames,
+        nlrFamilyName
+      });
+    }
     return res.render('appeal-application/non-legal-rep-details/name.njk', {
       formAction: paths.nonLegalRep.provideNlrName,
       nlrGivenNames,
@@ -282,10 +290,16 @@ function getNlrAddress(req: Request, res: Response, next: NextFunction) {
       pageTitle: i18n.pages.nlrAddress.title
     };
     if (isSponsorSameAsNlr) {
+      const sponsorAddress = req.session.appeal?.application?.sponsorAddress;
+      const nlrAddressUk = req.session.appeal?.nlrDetails?.addressUk;
+      console.log('Sponsor details copied to NLR - Address:', {
+        sponsorAddress,
+        nlrAddressUk,
+        addressUsed: nlrAddressUk || sponsorAddress
+      });
       return res.render('appeal-application/non-legal-rep-details/address.njk', {
         ...renderObj,
-        address: req.session.appeal?.nlrDetails?.addressUk
-          || req.session.appeal?.application?.sponsorAddress
+        address: nlrAddressUk || sponsorAddress
       });
     } else {
       return res.render('templates/textarea-question-page.njk', {
@@ -488,6 +502,22 @@ function postCheckAndSend(updateAppealService: UpdateAppealService) {
       const isSponsorSameAsNlr = isSponsorSame(req);
       const address = nlrDetails?.address;
       const addressUk = nlrDetails?.addressUk;
+
+      console.log('PostCheckAndSend - Sponsor details:', {
+        isSponsorSameAsNlr,
+        hasSponsor: req.session.appeal?.application?.hasSponsor,
+        sponsorGivenNames: req.session.appeal?.application?.sponsorGivenNames,
+        sponsorFamilyName: req.session.appeal?.application?.sponsorFamilyName,
+        sponsorAddress: req.session.appeal?.application?.sponsorAddress,
+        nlrDetails: {
+          givenNames: nlrDetails?.givenNames,
+          familyName: nlrDetails?.familyName,
+          emailAddress: nlrDetails?.emailAddress,
+          phoneNumber: nlrDetails?.phoneNumber,
+          address: nlrDetails?.address,
+          addressUk: nlrDetails?.addressUk
+        }
+      });
 
       const baseValid =
         !!nlrDetails.emailAddress &&

@@ -91,6 +91,10 @@ class CcdService {
       headers
     );
     const response = await axios.get(url, options);
+    logger.trace(`startUpdateAppeal response - status: ${response.status}, hasToken: ${!!response.data?.token}, eventId: ${response.data?.event_id}`, logLabel);
+    if (!response.status.toString().startsWith('2')) {
+      logger.exception(`startUpdateAppeal failed - status: ${response.status}, data: ${JSON.stringify(response.data)}`, logLabel);
+    }
     return response.data;
   }
 
@@ -102,6 +106,10 @@ class CcdService {
     );
 
     const response = await axios.post(url, event, options);
+    logger.trace(`submitUpdateAppeal response - status: ${response.status}, hasData: ${!!response.data}, hasCaseData: ${!!response.data?.case_data}`, logLabel);
+    if (!response.status.toString().startsWith('2')) {
+      logger.exception(`submitUpdateAppeal failed - status: ${response.status}, data: ${JSON.stringify(response.data)}`, logLabel);
+    }
     return response.data;
   }
 
@@ -165,8 +173,9 @@ class CcdService {
 
   async updateAppeal(event, userId: string, updatedCase: CcdCaseDetails, headers: SecurityHeaders, isCaseworker: boolean = false): Promise<CcdCaseDetails> {
     logger.trace(`Received call to update appeal with event '${event.id}', user '${userId}', updatedCase.id '${updatedCase.id}' `, logLabel);
+    logger.trace(`updateAppeal - updatedCase.case_data keys: ${Object.keys(updatedCase.case_data || {}).join(', ')}`, logLabel);
     const updateEventResponse = await this.startUpdateAppeal(userId, updatedCase.id, event.id, headers, isCaseworker);
-    logger.trace(`Submitting update appeal case with event '${event.id}'`, logLabel);
+    logger.trace(`Submitting update appeal case with event '${event.id}', token received: ${!!updateEventResponse?.token}`, logLabel);
     const supplementaryDataRequest = generateSupplementaryId();
 
     return this.submitUpdateAppeal(userId, updatedCase.id, headers, {

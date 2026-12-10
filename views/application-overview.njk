@@ -12,7 +12,7 @@
       titleText: i18n.validationErrors.errorSummary,
       errorList: [
         {
-          text: i18n.validationErrors.paymentInitiationFailed
+          html: i18n.validationErrors.paymentInitiationFailed | safe
         }
       ]
     }) }}
@@ -23,7 +23,7 @@
       titleText: i18n.validationErrors.errorSummary,
       errorList: [
         {
-          html: i18n.validationErrors.serviceRequestNotCreated
+          html: i18n.validationErrors.serviceRequestNotCreated | safe
         }
       ]
     }) }}

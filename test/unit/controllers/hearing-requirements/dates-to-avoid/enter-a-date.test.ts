@@ -173,9 +173,23 @@ describe('Hearing Requirements - Enter A date controller', () => {
       expectRenderedCalledWithArgs(renderStub, 'hearing-requirements/dates-to-avoid/enter-a-date.njk', expectedArgs);
     });
 
-    it('should do nothing template with no dates', () => {
+    it('should redirect to task list when there are no dates', () => {
+      req.params.id = '0';
       getEnterADatePageWithId(req as Request, res as Response, next);
       expect(renderStub.called).to.equal(false);
+      expect(redirectStub.calledOnceWith(paths.submitHearingRequirements.taskList)).to.equal(true);
+    });
+
+    ['1', 'abc', '-1', '0abc', '__proto__', 'length', undefined].forEach((invalidId) => {
+      it(`should redirect to task list when id is ${invalidId}`, () => {
+        req.params.id = invalidId;
+        req.session.appeal.hearingRequirements.datesToAvoid.dates = [{
+          date: { day: '20', month: '6', year: '2020' }
+        }];
+        getEnterADatePageWithId(req as Request, res as Response, next);
+        expect(renderStub.called).to.equal(false);
+        expect(redirectStub.calledOnceWith(paths.submitHearingRequirements.taskList)).to.equal(true);
+      });
     });
 
     it('should catch error and call next with error', () => {
@@ -293,6 +307,9 @@ describe('Hearing Requirements - Enter A date controller', () => {
 
     it('postEnterADatePageWithId should fail validation and render template with errors', async () => {
       req.params.id = '0';
+      req.session.appeal.hearingRequirements.datesToAvoid.dates = [{
+        date: { day: '20', month: '6', year: '2020' }
+      }];
 
       const invalidDate = moment(new Date('10-02-1989')).add(1, 'week');
 
@@ -332,12 +349,78 @@ describe('Hearing Requirements - Enter A date controller', () => {
 
     it('postEnterADatePageWithId should catch error and call next with error', async () => {
       req.params.id = '0';
+      req.session.appeal.hearingRequirements.datesToAvoid.dates = [{
+        date: { day: '20', month: '6', year: '2020' }
+      }];
 
       const error = new Error('an error');
       res.render = renderStub.throws(error);
 
       await postEnterADatePageWithId(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
       expect(next.calledOnceWith(error)).to.equal(true);
+    });
+
+    it('postEnterADatePageWithId should update the first date when id is 0', async () => {
+      req.params.id = '0';
+        req.session.appeal.hearingRequirements.datesToAvoid.dates = [{
+          date: { day: '20', month: '6', year: '2020' }
+        }];
+        const validDate = moment().add(1, 'week');
+        req.body = {
+          day: String(validDate.date()),
+          month: String(validDate.month() + 1),
+          year: String(validDate.year())
+        };
+
+      await postEnterADatePageWithId(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
+
+      expect(req.session.appeal.hearingRequirements.datesToAvoid.dates[0].date).to.deep.equal(req.body);
+      expect(submitStub.calledOnce).to.equal(true);
+      expect(redirectStub.calledOnceWith(`${paths.submitHearingRequirements.hearingDateToAvoidReasons}/0`)).to.equal(true);
+    });
+
+    it('postEnterADatePageWithId should update the date and redirect to its reason page', async () => {
+      req.params.id = '1';
+      req.session.appeal.hearingRequirements.datesToAvoid.dates = [
+        { date: { day: '20', month: '6', year: '2020' } },
+        { date: { day: '21', month: '6', year: '2020' } }
+      ];
+        const validDate = moment().add(1, 'week');
+        req.body = {
+          day: String(validDate.date()),
+          month: String(validDate.month() + 1),
+          year: String(validDate.year())
+        };
+
+      await postEnterADatePageWithId(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
+
+      expect(req.session.appeal.hearingRequirements.datesToAvoid.dates[1].date).to.deep.equal(req.body);
+      expect(req.session.appeal.hearingRequirements.datesToAvoid.dates[0].date).to.deep.equal({ day: '20', month: '6', year: '2020' });
+      expect(submitStub.calledOnce).to.equal(true);
+      expect(redirectStub.calledOnceWith(`${paths.submitHearingRequirements.hearingDateToAvoidReasons}/1`)).to.equal(true);
+    });
+
+    ['1', 'abc', '-1', '0abc', '__proto__', 'constructor', '0/../../cases-list', undefined].forEach((invalidId) => {
+      it(`postEnterADatePageWithId should redirect to task list without saving when id is ${invalidId}`, async () => {
+        req.params.id = invalidId;
+        req.session.appeal.hearingRequirements.datesToAvoid.dates = [{
+          date: { day: '20', month: '6', year: '2020' }
+        }];
+        const validDate = moment().add(1, 'week');
+        req.body = {
+          day: String(validDate.date()),
+          month: String(validDate.month() + 1),
+          year: String(validDate.year())
+        };
+
+        await postEnterADatePageWithId(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
+
+        expect(submitStub.called).to.equal(false);
+        expect(renderStub.called).to.equal(false);
+        expect(redirectStub.calledOnceWith(paths.submitHearingRequirements.taskList)).to.equal(true);
+        expect(req.session.appeal.hearingRequirements.datesToAvoid.dates[0].date).to.deep.equal({ day: '20', month: '6', year: '2020' });
+        expect(([] as any).date).to.equal(undefined);
+      });
     });
   });
 });

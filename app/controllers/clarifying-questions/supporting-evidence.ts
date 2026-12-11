@@ -8,7 +8,7 @@ import UpdateAppealService from '../../service/update-appeal-service';
 import { getNextPage } from '../../utils/save-for-later-utils';
 import { getFileUploadError } from '../../utils/upload-utils';
 import { getConditionalRedirectUrl } from '../../utils/url-utils';
-import { getRedirectPage } from '../../utils/utils';
+import { getRedirectPage, getValidQuestionNr } from '../../utils/utils';
 import { createStructuredError } from '../../utils/validations/fields-validations';
 
 function getSupportingEvidenceUploadPage(req: Request, res: Response, next: NextFunction) {
@@ -31,8 +31,13 @@ function getSupportingEvidenceUploadPage(req: Request, res: Response, next: Next
 function postSupportingEvidenceUpload(documentManagementService: DocumentManagementService, updateAppealService: UpdateAppealService) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const questionNumber = getValidQuestionNr(req);
+      if (questionNumber === null) {
+        return res.redirect(paths.awaitingClarifyingQuestionsAnswers.questionsList);
+      }
+      const questionId = String(questionNumber);
+      const questionOrder = questionNumber - 1;
       if (req.file) {
-        const questionOrder = parseInt(req.params.id, 10) - 1;
         const evidenceStored: Evidence = await documentManagementService.uploadFile(req);
         const draftClarifyingQuestionsAnswers: ClarifyingQuestion<Evidence>[] = [ ...req.session.appeal.draftClarifyingQuestionsAnswers ];
         if (!draftClarifyingQuestionsAnswers[questionOrder].value.supportingEvidence) {
@@ -53,18 +58,17 @@ function postSupportingEvidenceUpload(documentManagementService: DocumentManagem
           ...req.session.appeal,
           ...appealUpdated
         };
-        return getConditionalRedirectUrl(req, res, getNextPage(req.body, paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceUploadFile.replace(new RegExp(':id'), req.params.id)));
+        return getConditionalRedirectUrl(req, res, getNextPage(req.body, paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceUploadFile.replace(new RegExp(':id'), questionId)));
       } else {
-        const questionOrder = parseInt(req.params.id, 10) - 1;
         const evidences = req.session.appeal.draftClarifyingQuestionsAnswers[questionOrder].value.supportingEvidence || [];
         const validationError = res.locals && res.locals.errorCode
           ? { uploadFile: createStructuredError('file-upload', getFileUploadError(res.locals.errorCode)) }
           : { uploadFile: createStructuredError('file-upload', i18n.validationErrors.fileUpload.noFileSelected) };
         res.render('upload-evidence/supporting-evidence-upload-page.njk', {
-          previousPage: paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceQuestion.replace(new RegExp(':id'), req.params.id),
+          previousPage: paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceQuestion.replace(new RegExp(':id'), questionId),
           evidences,
-          evidenceUploadAction: paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceUploadFile.replace(new RegExp(':id'), req.params.id),
-          formSubmitAction: paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceSubmit.replace(new RegExp(':id'), req.params.id),
+          evidenceUploadAction: paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceUploadFile.replace(new RegExp(':id'), questionId),
+          formSubmitAction: paths.awaitingClarifyingQuestionsAnswers.supportingEvidenceSubmit.replace(new RegExp(':id'), questionId),
           error: validationError,
           errorList: Object.values(validationError)
         });

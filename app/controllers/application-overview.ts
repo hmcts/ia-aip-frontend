@@ -205,6 +205,15 @@ function getApplicationOverview(updateAppealService: UpdateAppealService) {
       const appealInProgress = isAppealInProgress(appealStatus, isCitizen);
       deleteTemporaryMessageFields(req);
 
+      const showQueryManagement = isCitizen
+          && ![States.APPEAL_STARTED.id].includes(appealStatus || '');
+      console.info('DEBUG Query Management:', {
+        isCitizen,
+        appealStatus,
+        appealStartedId: States.APPEAL_STARTED.id,
+        showQueryManagement
+      });
+
       return res.render('application-overview.njk', {
         name: loggedInUserFullName,
         appealRefNumber: appealRefNumber,

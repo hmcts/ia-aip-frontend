@@ -18,7 +18,7 @@ describe('Payments Service', () => {
   let submitStub: sinon.SinonStub;
   let redirectStub: sinon.SinonStub;
   let sandbox: sinon.SinonSandbox;
-  const createCardPaymentResponse = { reference: 'thePaymentReference', _links: { next_url: { href: 'http://govPaymentPayment' } } };
+  const createCardPaymentResponse = { payment_reference: 'thePaymentReference', next_url: 'http://govPaymentPayment' };
   const logger: Logger = new Logger();
 
   beforeEach(() => {
@@ -29,7 +29,8 @@ describe('Payments Service', () => {
       getSecurityHeaders: securityHeadersStub
     };
     updateAppealService = {
-      submitEventRefactored: submitStub
+      submitEventRefactored: submitStub,
+      loadAppealByCaseId: sandbox.stub().resolves()
     };
     paymentService = new PaymentService(authenticationService as AuthenticationService, updateAppealService as UpdateAppealService);
     createCardPaymentStub = sandbox.stub(paymentsApi, 'createCardPayment').resolves(createCardPaymentResponse);
@@ -67,11 +68,13 @@ describe('Payments Service', () => {
     sandbox.restore();
   });
 
-  it('should createCardPayment', async() => {
+  it('should createCardPayment with serviceRequestReference', async() => {
+    req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
     const result = await paymentService.createCardPayment(req as Request, 'theFee');
 
     expect(securityHeadersStub.called).to.equal(true);
     expect(createCardPaymentStub.called).to.equal(true);
+    expect(createCardPaymentStub.firstCall.args[2]).to.equal('theServiceRequestRef');
     expect(submitStub.called).to.equal(true);
     expect(req.session.refreshCasesList).to.equal(true);
     expect(result).to.deep.equal(createCardPaymentResponse);
@@ -88,6 +91,7 @@ describe('Payments Service', () => {
 
   describe('initiatePayment', () => {
     it('should initiate a payment if not payment reference is present', async () => {
+      req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
       const spy = sandbox.spy(paymentService, 'createCardPayment');
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
 
@@ -97,6 +101,7 @@ describe('Payments Service', () => {
 
     it('should initiate a payment if payment reference is present and status is Success initiatePayment', async () => {
       req.session.appeal.paymentReference = 'aRef';
+      req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
       req.session.appeal.application.refundConfirmationApplied = false;
       sandbox.stub(paymentsApi, 'paymentDetails').resolves(JSON.stringify({ status: 'Success' }));
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
@@ -107,10 +112,24 @@ describe('Payments Service', () => {
     it('should initiate a payment if payment reference is present and status is Initiated initiatePayment', async () => {
       const spy = sandbox.spy(paymentService, 'createCardPayment');
       req.session.appeal.paymentReference = 'aRef';
+      req.session.appeal.serviceRequestReference = 'theServiceRequestRef';
       sandbox.stub(paymentsApi, 'paymentDetails').resolves(JSON.stringify({ status: 'Initiated' }));
       await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
 
       expect(spy.called).to.equal(true);
+      expect(redirectStub.calledWith('http://govPaymentPayment')).to.equal(true);
+    });
+
+    it('should generate service request if serviceRequestReference does not exist', async () => {
+      req.session.appeal.serviceRequestReference = undefined;
+      submitStub.resolves({ serviceRequestReference: 'generatedServiceRequestRef' });
+      const generateSpy = sandbox.spy(paymentService, 'generateServiceRequest');
+      const createCardSpy = sandbox.spy(paymentService, 'createCardPayment');
+
+      await paymentService.initiatePayment(req as Request, res as Response, 'aFee');
+
+      expect(generateSpy.called).to.equal(true);
+      expect(createCardSpy.called).to.equal(true);
       expect(redirectStub.calledWith('http://govPaymentPayment')).to.equal(true);
     });
   });

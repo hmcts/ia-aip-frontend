@@ -422,11 +422,18 @@ function getPayLater(paymentService: PaymentService, payingImmediately: boolean)
     try {
       const paymentsFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.CARD_PAYMENTS, false);
       if (!paymentsFlag) return res.redirect(paths.common.overview);
+
       const fee = getFee(req.session.appeal);
       req.session.payingImmediately = payingImmediately;
       return await paymentService.initiatePayment(req, res, fee);
     } catch (error) {
-      next(error);
+      req.app.locals.logger.exception(
+        `Payment initiation failed for ccdCaseId: ${req.session.appeal?.ccdCaseId}, error: ${error}`,
+        'Payment initiation'
+      );
+      const errorMessage = error instanceof Error ? error.message : '';
+      const errorType = errorMessage.includes('Service request generation failed') ? 'serviceRequestNotCreated' : 'paymentInitiationFailed';
+      return res.redirect(`${paths.common.overview}?error=${errorType}`);
     }
   };
 }
@@ -436,29 +443,40 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
     try {
       let event;
       let redirectUrl;
-      const paymentDetails = JSON.parse(await paymentService.getPaymentDetails(req, req.session.appeal.paymentReference));
+      const appealStatus = req.session.appeal.appealStatus;
+      const internalPaymentReference = req.params.internalPaymentReference;
+
+      if (!internalPaymentReference) {
+        req.app.locals.logger.exception(`Payment reference not found, caseId: ${req.session.appeal.ccdCaseId}`, 'Finishing payment');
+        return res.redirect(paths.appealStarted.checkAndSend);
+      }
+
+      const paymentDetails = JSON.parse(await paymentService.getPaymentStatusByInternalReference(req, internalPaymentReference));
+
       const dlrmRefundFlag = await LaunchDarklyService.getInstance().getVariation(req, FEATURE_FLAGS.DLRM_REFUND_FEATURE_FLAG, false);
 
       if (paymentDetails.status === 'Success') {
         const appeal: Appeal = {
           ...req.session.appeal,
           paymentStatus: 'Paid',
-          paymentDate: moment(paymentDetails.status_histories.filter(event => event.status === 'Success')[0].date_created).format('D MMM YYYY'),
+          paymentDate: moment().toISOString(),
           isFeePaymentEnabled: 'Yes',
           application: {
             ...req.session.appeal.application,
             refundConfirmationApplied: false
           }
         };
-        req.app.locals.logger.trace('Payment success', 'Finishing payment');
-        if (req.session.appeal.appealStatus === 'appealStarted') {
+        if (appealStatus === 'appealStarted') {
           event = Events.SUBMIT_APPEAL;
           redirectUrl = paths.appealSubmitted.confirmation;
         } else {
           event = Events.PAYMENT_APPEAL;
           redirectUrl = paths.common.confirmationPayment;
         }
+
         const appealUpdated: Appeal = await updateAppealService.submitEventRefactored(event, appeal, req.idam.userDetails.uid, req.cookies['__auth-token'], true, dlrmRefundFlag);
+        req.app.locals.logger.trace(`Appeal updated, caseId: ${req.session.appeal.ccdCaseId}, payment status: ${appealUpdated.paymentStatus}`, 'Finishing payment');
+
         req.session.refreshCasesList = true;
         req.session.appeal = {
           ...req.session.appeal,
@@ -466,11 +484,13 @@ function getFinishPayment(updateAppealService: UpdateAppealService, paymentServi
         };
         return res.redirect(redirectUrl);
       } else {
-        req.app.locals.logger.exception(`Payment error with status ${paymentDetails.status}`, 'Finishing payment');
-        const url = req.session.appeal.appealStatus === 'appealStarted' ? paths.appealStarted.checkAndSend : paths.common.overview;
+        // Payment failed or unknown status - redirect so user can retry
+        req.app.locals.logger.exception(`Payment not successful, status: ${paymentDetails.status}`, 'Finishing payment');
+        const url = appealStatus === 'appealStarted' ? paths.appealStarted.checkAndSend : paths.common.overview;
         return res.redirect(url);
       }
     } catch (error) {
+      req.app.locals.logger.exception(`Error in finish payment: ${error}`, 'Finishing payment');
       next(error);
     }
   };
@@ -481,6 +501,8 @@ function setupCheckAndSendController(middleware: Middleware[], updateAppealServi
   router.get(paths.appealStarted.checkAndSend, middleware, appealOutOfTimeMiddleware, getCheckAndSend(paymentService));
   router.post(paths.appealStarted.checkAndSend, middleware, postCheckAndSend(updateAppealService, paymentService));
   router.get(paths.common.finishPayment, middleware, getFinishPayment(updateAppealService, paymentService));
+  router.get(paths.common.appealPaymentConfirmation, middleware, getFinishPayment(updateAppealService, paymentService));
+  router.get(paths.common.appealPaymentConfirmationCallback, middleware, getFinishPayment(updateAppealService, paymentService));
   router.get(paths.common.payLater, middleware, getPayLater(paymentService, false));
   router.get(paths.common.payImmediately, middleware, getPayLater(paymentService, true));
   return router;

@@ -164,6 +164,8 @@ function getApplicationOverview(updateAppealService: UpdateAppealService) {
       const isPartiallySaved = _.has(req.query, 'saved');
       const askForMoreTime = _.has(req.query, 'ask-for-more-time');
       const saveAndAskForMoreTime = _.has(req.query, 'save-and-ask-for-more-time');
+      const paymentError = req.query.error === 'paymentInitiationFailed';
+      const serviceRequestError = req.query.error === 'serviceRequestNotCreated';
       const {
         appealReferenceNumber,
         appealStatus,
@@ -231,7 +233,9 @@ function getApplicationOverview(updateAppealService: UpdateAppealService) {
         isNonLegalRep: !isCitizen,
         isPostDecisionState: isPostDecisionState(appealStatus),
         previousPage: paths.common.casesList,
-        previousPageText: i18n.components.back.backToCasesList
+        previousPageText: i18n.components.back.backToCasesList,
+        paymentError,
+        serviceRequestError
       });
     } catch (e) {
       next(e);

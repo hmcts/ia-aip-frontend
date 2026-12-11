@@ -9,7 +9,7 @@ import { appealHasRemissionOption } from '../../utils/remission-utils';
 function getConfirmationPage(req: Request, res: Response, next: NextFunction) {
   req.app.locals.logger.trace(`Successful AIP appeal submission for ccd id ${JSON.stringify(req.session.appeal.ccdCaseId)}`, 'Confirmation appeal submission');
   try {
-    const { application } = req.session.appeal;
+    const { application, serviceRequestReference, hasServiceRequestAlready } = req.session.appeal;
     const isLate = () => application.isAppealLate;
     const isOutOfCountry = () => req.session.appeal.appealOutOfCountry === 'Yes';
     const paPayLater = payLaterForApplicationNeeded(req);
@@ -18,6 +18,17 @@ function getConfirmationPage(req: Request, res: Response, next: NextFunction) {
     const daysToWait: number = eaHuEu ? config.get('daysToWait.pendingPayment') : config.get('daysToWait.afterSubmission');
     const daysToWaitOOC: number = isOutOfCountry() ? config.get('daysToWait.outOfCountry') : config.get('daysToWait.afterReasonsForAppeal');
     const appealWithRemissionOption = appealHasRemissionOption(application);
+
+    const requiresPayment = paPayNow || eaHuEu;
+    const serviceRequestError = requiresPayment && !serviceRequestReference && hasServiceRequestAlready !== 'Yes';
+
+    if (serviceRequestError) {
+      req.app.locals.logger.exception(
+        `Service request not found for caseId: ${req.session.appeal.ccdCaseId}`,
+        'Confirmation page - service request error'
+      );
+    }
+
     res.render('confirmation-page.njk', {
       date: addDaysToDate(daysToWait),
       dateOutOfCountryAppeal: addDaysToDate(daysToWaitOOC),
@@ -26,7 +37,8 @@ function getConfirmationPage(req: Request, res: Response, next: NextFunction) {
       paPayNow,
       eaHuEu,
       appealWithRemissionOption,
-      hasNlr: req.session.appeal?.application?.hasNonLegalRep === 'Yes'
+      hasNlr: req.session.appeal?.application?.hasNonLegalRep === 'Yes',
+      serviceRequestError
     });
   } catch (e) {
     next(e);

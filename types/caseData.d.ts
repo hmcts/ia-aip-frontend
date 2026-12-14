@@ -333,21 +333,12 @@ interface CcdQmQuery {
   createdBy?: string;
   createdOn?: string;
   attachments?: Collection<SupportingDocument>[];
-  messageType?: CcdQmQueryMessageType;
   isHearingRelated?: 'Yes' | 'No';
   hearingDate?: string;
   isClosed?: 'Yes' | 'No';
   parentId?: string;
   isHmctsStaff?: 'Yes' | 'No';
 }
-
-type CcdQmQueryMessageType =
-  'NewQueryQualifyingQuestionOptions'
-  | 'NewQueryQualifyingQuestionDetail'
-  | 'NewQuery'
-  | 'Respond'
-  | 'Followup'
-  | 'HMCTS';
 
 interface CCDNlrDetails {
   emailAddress?: string;

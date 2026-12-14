@@ -267,12 +267,12 @@ declare global {
     createdBy?: string;
     createdOn?: string;
     attachments?: Evidence[];
-    messageType?: CcdQmQueryMessageType;
     isHearingRelated?: 'Yes' | 'No';
     hearingDate?: string;
     isClosed?: 'Yes' | 'No';
     parentId?: string;
     isHmctsStaff?: 'Yes' | 'No';
+    messageHeading?: string;
   }
 
   interface TableQmMessage {

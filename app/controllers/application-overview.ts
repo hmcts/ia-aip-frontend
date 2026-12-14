@@ -20,7 +20,7 @@ import { buildProgressBarStages } from '../utils/progress-bar-utils';
 import { getAppealApplicationHistory } from '../utils/timeline-utils';
 import { deleteTemporaryMessageFields, hasActiveNlr, hasPendingTimeExtension, yesNoToBool } from '../utils/utils';
 import { ErrorCode } from './cases-list';
-import { getChildMessage } from './query-management/view-message';
+import { getChildMessage, getStatus, MessageStatus } from './query-management/view-message';
 
 const logger: Logger = new Logger();
 const logLabel: string = getLogLabel(__filename);
@@ -266,8 +266,9 @@ function hasNewMessage(appeal: Appeal): boolean {
   const queries: QmQuery[] = appeal?.qmLegalRepresentativeQueries?.caseMessages || [];
   return queries.some(qmQuery => {
     if (!qmQuery.parentId) {
-      const latestChildQuery: QmQuery = getChildMessage(queries, qmQuery);
-      return latestChildQuery.messageType === 'Respond' && latestChildQuery.isClosed !== 'Yes';
+      const childQuery = getChildMessage(queries, qmQuery);
+      return getStatus(queries, qmQuery) === MessageStatus.RESPONDED
+        && childQuery.isClosed !== 'Yes';
     } else {
       return false;
     }

@@ -267,7 +267,6 @@ describe('Close query controller', () => {
       expect(postQueryStub).to.have.been.calledOnceWithExactly(
         req,
         {
-          messageType: 'Followup',
           parentId: '1234'
         },
         documentManagementService,

@@ -53,7 +53,6 @@ export default {
                 }
               }
             ],
-            'messageType': 'NewQuery'
           }
         },
         {
@@ -68,7 +67,6 @@ export default {
             'createdBy': '71',
             'createdOn': '2026-11-11T14:55:40.752Z',
             'attachments': [],
-            'messageType': 'NewQuery'
           }
         },
         {
@@ -81,7 +79,6 @@ export default {
             'createdBy': '1234-1234-1234-1234',
             'createdOn': '2026-11-11T14:55:40.752Z',
             'attachments': [],
-            'messageType': 'Respond',
             'isClosed': 'Yes',
             'parentId': '2'
           }
@@ -98,7 +95,6 @@ export default {
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
             'hearingDate': '2027-01-01',
-            'messageType': 'NewQuery',
             'isHearingRelated': 'Yes'
           }
         },
@@ -112,7 +108,6 @@ export default {
             'createdBy': '1234',
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
-            'messageType': 'Respond',
             'parentId': '4'
           }
         },
@@ -127,7 +122,6 @@ export default {
             'createdBy': '71',
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
-            'messageType': 'NewQuery',
             'isHearingRelated': 'No'
           }
         },
@@ -141,7 +135,6 @@ export default {
             'createdBy': '1234',
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
-            'messageType': 'Respond',
             'parentId': '6'
           }
         },
@@ -155,7 +148,6 @@ export default {
             'createdBy': '71',
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
-            'messageType': 'Followup',
             'parentId': '6'
           }
         },
@@ -170,7 +162,6 @@ export default {
             'createdBy': '71',
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
-            'messageType': 'NewQuery',
             'isHearingRelated': 'No'
           }
         },
@@ -178,13 +169,25 @@ export default {
           'id': '08f0d92d-200d-4e35-a8f7-ce2148e58ea0',
           'value': {
             'id': '10',
+            'body': 'Please close this via button below.',
+            'name': 'Some appellant',
+            'isHmctsStaff': 'Yes',
+            'createdBy': '1234',
+            'createdOn': '2026-11-11T15:10:52.860Z',
+            'attachments': [],
+            'parentId': '9'
+          }
+        },
+        {
+          'id': '08f0d92d-200d-4e35-a8f7-ce2148e58ea0',
+          'value': {
+            'id': '11',
             'body': 'Request for message closure. Some details of why I want to close this.',
             'name': 'Some appellant',
             'isHmctsStaff': 'No',
             'createdBy': '71',
             'createdOn': '2026-11-11T15:10:52.860Z',
             'attachments': [],
-            'messageType': 'Followup',
             'parentId': '9'
           }
         }

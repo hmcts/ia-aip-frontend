@@ -1354,7 +1354,6 @@ describe('update-appeal-service', () => {
             subject: 'Test subject',
             createdBy: 'John Smith',
             createdOn: '2026-01-01',
-            messageType: 'question',
             isHearingRelated: 'Yes',
             isHmctsStaff: 'Yes',
             attachments: [{
@@ -1379,7 +1378,6 @@ describe('update-appeal-service', () => {
               subject: 'Test subject',
               createdBy: 'John Smith',
               createdOn: '2026-01-01',
-              messageType: 'question',
               hearingDate: undefined,
               isClosed: undefined,
               isHmctsStaff: 'Yes',
@@ -1409,7 +1407,6 @@ describe('update-appeal-service', () => {
             subject: 'Test subject',
             createdBy: 'John Smith',
             createdOn: '2026-01-01',
-            messageType: 'question',
             isHearingRelated: 'Yes',
             hearingDate: '2027-01-01',
             isClosed: 'Yes',
@@ -1437,7 +1434,6 @@ describe('update-appeal-service', () => {
               subject: 'Test subject',
               createdBy: 'John Smith',
               createdOn: '2026-01-01',
-              messageType: 'question',
               isHearingRelated: 'Yes',
               hearingDate: '2027-01-01',
               isClosed: 'Yes',
@@ -1467,7 +1463,6 @@ describe('update-appeal-service', () => {
             subject: 'Test subject',
             createdBy: 'John Smith',
             createdOn: '2026-01-01',
-            messageType: 'question',
             isHmctsStaff: 'Yes',
             isHearingRelated: 'Yes',
             hearingDate: '2027-01-01',
@@ -1491,7 +1486,6 @@ describe('update-appeal-service', () => {
               subject: 'Test subject',
               createdBy: 'John Smith',
               createdOn: '2026-01-01',
-              messageType: 'question',
               isHmctsStaff: 'Yes',
               isHearingRelated: 'Yes',
               hearingDate: '2027-01-01',
@@ -2258,7 +2252,6 @@ describe('update-appeal-service', () => {
                 subject: 'Test subject',
                 createdBy: 'John Smith',
                 createdOn: '2026-01-01',
-                messageType: 'NewQuery',
                 isHearingRelated: 'Yes',
                 attachments: [{
                   'value': {
@@ -2289,7 +2282,6 @@ describe('update-appeal-service', () => {
           subject: 'Test subject',
           createdBy: 'John Smith',
           createdOn: '2026-01-01',
-          messageType: 'NewQuery',
           isHearingRelated: 'Yes'
         });
       expect(appealData.qmLegalRepresentativeQueries.caseMessages[0].attachments).to.have.lengthOf(1);
@@ -2309,7 +2301,6 @@ describe('update-appeal-service', () => {
                 subject: 'Test subject',
                 createdBy: 'John Smith',
                 createdOn: '2026-01-01',
-                messageType: 'NewQuery',
                 isHearingRelated: 'Yes',
                 hearingDate: '2027-01-01',
                 isClosed: 'Yes',
@@ -2343,7 +2334,6 @@ describe('update-appeal-service', () => {
           subject: 'Test subject',
           createdBy: 'John Smith',
           createdOn: '2026-01-01',
-          messageType: 'NewQuery',
           isHearingRelated: 'Yes'
         });
       expect(appealData.qmLegalRepresentativeQueries.caseMessages[0].attachments).to.have.lengthOf(1);
@@ -2363,7 +2353,6 @@ describe('update-appeal-service', () => {
                 subject: 'Test subject',
                 createdBy: 'John Smith',
                 createdOn: '2026-01-01',
-                messageType: 'NewQuery',
                 isHearingRelated: 'Yes',
                 hearingDate: '2027-01-01',
                 isClosed: 'Yes',
@@ -2391,7 +2380,6 @@ describe('update-appeal-service', () => {
           subject: 'Test subject',
           createdBy: 'John Smith',
           createdOn: '2026-01-01',
-          messageType: 'NewQuery',
           isHearingRelated: 'Yes',
           hearingDate: '2027-01-01',
           isClosed: 'Yes',

@@ -623,7 +623,6 @@ describe('Send message controller', () => {
       expect(postQueryStub).to.have.been.calledOnceWithExactly(
         req,
         {
-          messageType: 'NewQuery',
           isHearingRelated: 'Yes',
           hearingDate: '1999-01-01',
           subject: 'someSubject'
@@ -648,7 +647,6 @@ describe('Send message controller', () => {
       expect(postQueryStub).to.have.been.calledOnceWithExactly(
         req,
         {
-          messageType: 'NewQuery',
           isHearingRelated: 'No',
           subject: 'someSubject'
         },

@@ -64,7 +64,6 @@ function createQueryMock(suffix: string, isHmctsStaff?: boolean, hasParentId?: b
     subject: 'someSubject' + suffix,
     createdBy: createdByCitizen ? 'citizenIdamUid' : 'otherIdamUid',
     createdOn: futureDate ? future : date,
-    messageType: 'NewQuery' as CcdQmQueryMessageType,
     parentId: hasParentId ? parentId : undefined,
     isClosed: isClosed ? 'Yes' : 'No' as 'Yes' | 'No',
     isHmctsStaff: isHmctsStaff ? 'Yes' : 'No' as 'Yes' | 'No',

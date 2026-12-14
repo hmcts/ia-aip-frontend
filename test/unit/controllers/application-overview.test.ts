@@ -28,6 +28,7 @@ import Logger from '../../../app/utils/logger';
 import i18n from '../../../locale/en.json';
 import { expect, setActiveNlr, sinon } from '../../utils/testUtils';
 import { expectedMultipleEventsData } from '../mockData/events/expectations';
+import Partial = Express.Partial;
 
 const express = require('express');
 
@@ -912,9 +913,9 @@ describe('Confirmation Page Controller', () => {
     req.session.appeal.qmLegalRepresentativeQueries = {
       roleOnCase: '',
       caseMessages: [
-        { messageType: 'NewQuery' },
-        { messageType: 'HMCTS' },
-        { messageType: 'Respond', isClosed: 'No' }
+        { id: 'NewQuery' },
+        { id: 'HMCTS', parentId: 'NewQuery' },
+        { id: 'Respond', isClosed: 'No' }
       ]
     };
 
@@ -1534,39 +1535,39 @@ describe('Confirmation Page Controller', () => {
       expect(hasNewMessage(appeal)).to.equal(false);
     });
 
-    it('returns false when queries contain without parentId are not respond', () => {
+    it('returns false when queries are not respond', () => {
+      const appeal: Partial<Appeal> = {
+        qmLegalRepresentativeQueries: {
+          caseMessages: [
+            { id: 'NewQuery' },
+            { id: 'HMCTS' },
+            { id: 'Followup'  }
+          ]
+        }
+      } as Partial<Appeal>;
+      expect(hasNewMessage(appeal as Appeal)).to.equal(false);
+    });
+
+    it('returns false when queries are respond but are closed', () => {
       const appeal: Appeal = {
         qmLegalRepresentativeQueries: {
           caseMessages: [
-            { messageType: 'NewQuery' },
-            { messageType: 'HMCTS' },
-            { messageType: 'Followup' }
+            { id: 'NewQuery' },
+            { id: 'HMCTS' },
+            { id: 'Respond', parentId: 'NewQuery', isClosed: 'Yes' }
           ]
         }
       } as Appeal;
       expect(hasNewMessage(appeal)).to.equal(false);
     });
 
-    it('returns false when queries contain without parentId are respond but are closed', () => {
+    it('returns true when queries are respond and not closed', () => {
       const appeal: Appeal = {
         qmLegalRepresentativeQueries: {
           caseMessages: [
-            { messageType: 'NewQuery' },
-            { messageType: 'HMCTS' },
-            { messageType: 'Respond', isClosed: 'Yes' }
-          ]
-        }
-      } as Appeal;
-      expect(hasNewMessage(appeal)).to.equal(false);
-    });
-
-    it('returns true when queries contain without parentId are respond and not closed', () => {
-      const appeal: Appeal = {
-        qmLegalRepresentativeQueries: {
-          caseMessages: [
-            { messageType: 'NewQuery' },
-            { messageType: 'HMCTS' },
-            { messageType: 'Respond', isClosed: 'No' }
+            { id: 'NewQuery' },
+            { id: 'HMCTS' },
+            { id: 'Respond', parentId: 'NewQuery', isClosed: 'No' }
           ]
         }
       } as Appeal;

@@ -9,9 +9,10 @@ import {
   getStatus,
   getViewMessagesPage,
   getViewMessagePage,
-  setupViewMessageController
+  setupViewMessageController, MessageStatus
 } from '../../../../app/controllers/query-management/view-message';
 import { paths } from '../../../../app/paths';
+import i18n from '../../../../locale/en.json';
 import { createQueryMock, expect, makeFileMock, sinon } from '../../../utils/testUtils';
 
 const express = require('express');
@@ -124,35 +125,29 @@ describe('View messages controller', () => {
 
   describe('getStatus', () => {
     it('should return correct values if not closed', () => {
-      const query = { messageType: 'NewQuery' };
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Awaiting response');
-      query.messageType = 'Respond';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Responded');
-      query.messageType = 'Followup';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Awaiting response to follow-up');
-      query['body'] = 'Request for message closure. Some reason.';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Awaiting response to closure request');
-      query.messageType = 'NewQueryQualifyingQuestionOptions';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Unknown');
-      query.messageType = 'NewQueryQualifyingQuestionDetail';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Unknown');
-      query.messageType = 'HMCTS';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Unknown');
+      const query = { id: 'childOne', parentId: 'parent', createdOn: '2026-01-04' };
+      const queryTwo = { id: 'childTwo', parentId: 'parent', createdOn: '2026-01-03' };
+      const queryThree = { id: 'parentTwo', createdOn: '2026-01-02' };
+      const queryFour = { id: 'parent', createdOn: '2026-01-01' };
+      let queries = [query, queryTwo, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.AWAITING_RESPONSE);
+      query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSURE_REQUEST);
+      queries = [query, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.RESPONDED);
     });
 
     it('should return correct values if closed', () => {
-      const query = { messageType: 'NewQuery', isClosed: 'Yes' };
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Closed');
-      query.messageType = 'Respond';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Closed');
-      query.messageType = 'Followup';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Closed');
-      query.messageType = 'NewQueryQualifyingQuestionOptions';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Closed');
-      query.messageType = 'NewQueryQualifyingQuestionDetail';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Closed');
-      query.messageType = 'HMCTS';
-      expect(getStatus(query as Partial<QmQuery>)).to.equal('Closed');
+      const query = { id: 'childOne', parentId: 'parent', createdOn: '2026-01-04', isClosed: 'Yes' };
+      const queryTwo = { id: 'childTwo', parentId: 'parent', createdOn: '2026-01-03' };
+      const queryThree = { id: 'parentTwo', createdOn: '2026-01-02' };
+      const queryFour = { id: 'parent', createdOn: '2026-01-01' };
+      let queries = [query, queryTwo, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSED);
+      query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSED);
+      queries = [query, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSED);
     });
   });
 
@@ -223,6 +218,7 @@ describe('View messages controller', () => {
       const query: QmQuery = createQueryMock('', true, false, '', true);
       query.createdOn = undefined;
       query.createdBy = undefined;
+      query.messageHeading = 'Tribunal response';
       const newQ = formatQueryForView(query, 'citizenIdamUid');
 
       expect(newQ).to.deep.equal(query);
@@ -246,7 +242,7 @@ describe('View messages controller', () => {
       expect(newQ.createdOn).to.not.equal(query.createdOn);
       expect(newQ.createdOn).to.equal('11 November 2019');
       expect(newQ.attachments).to.equal(query.attachments);
-      expect(newQ.messageType).to.equal(query.messageType);
+      expect(newQ.messageHeading).to.equal('Your follow-up message');
       expect(newQ.isHearingRelated).to.equal(query.isHearingRelated);
       expect(newQ.hearingDate).to.not.equal(query.hearingDate);
       expect(newQ.hearingDate).to.equal('01 October 2020');

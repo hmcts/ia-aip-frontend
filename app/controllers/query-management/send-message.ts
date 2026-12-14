@@ -225,7 +225,6 @@ function postSendMessageCya(updateAppealService: UpdateAppealService, documentMa
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const specificQmFieldsToAdd: QmQuery = {
-        messageType: 'NewQuery',
         subject: req.session.appeal.messageSubject,
         isHearingRelated: req.session.appeal.isHearingRelated
       };

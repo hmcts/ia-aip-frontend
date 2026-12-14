@@ -113,7 +113,6 @@ function postCloseMessageCya(updateAppealService: UpdateAppealService, documentM
     try {
       const parentId = req.params['id'];
       const specificQmFieldsToAdd: QmQuery = {
-        messageType: 'Followup',
         parentId: parentId
       };
 

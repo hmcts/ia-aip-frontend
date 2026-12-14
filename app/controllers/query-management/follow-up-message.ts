@@ -144,7 +144,6 @@ function postFollowUpCya(updateAppealService: UpdateAppealService, documentManag
     try {
       const parentId = req.params['id'];
       const specificQmFieldsToAdd: QmQuery = {
-        messageType: 'Followup',
         parentId: parentId
       };
 

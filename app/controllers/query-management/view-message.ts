@@ -23,47 +23,50 @@ function getChildMessage(queries: QmQuery[], query: QmQuery) {
   return query;
 }
 
-enum MessageStatus {
+export enum MessageStatus {
   CLOSED = 'Closed',
   AWAITING_RESPONSE = 'Awaiting response',
   RESPONDED = 'Responded',
-  FOLLOW_UP_RESPONSE = 'Awaiting response to follow-up',
-  CLOSURE_REQUEST = 'Awaiting response to closure request',
-  UNKNOWN = 'Unknown'
+  CLOSURE_REQUEST = 'Awaiting response to closure request'
 }
 
-function getStatus(query: QmQuery): MessageStatus {
-  if (query?.isClosed == 'Yes') {
+function getStatus(queries: QmQuery[], parentQuery: QmQuery): MessageStatus {
+  const childQuery = getChildMessage(queries, parentQuery);
+  const messageThread = getChildrenMessages(queries, parentQuery);
+  if (childQuery?.isClosed == 'Yes') {
     return MessageStatus.CLOSED;
   }
-  switch (query.messageType) {
-    case 'NewQuery':
-      return MessageStatus.AWAITING_RESPONSE;
-    case 'Respond':
-      return MessageStatus.RESPONDED;
-    case 'Followup':
-      return query?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix) ? MessageStatus.CLOSURE_REQUEST : MessageStatus.FOLLOW_UP_RESPONSE;
-    case 'NewQueryQualifyingQuestionOptions':
-    case 'NewQueryQualifyingQuestionDetail':
-    case 'HMCTS':
-      return MessageStatus.UNKNOWN;
+  const index = messageThread.findIndex(q => q === childQuery);
+  if (index % 2 == 0) {
+    return MessageStatus.RESPONDED;
+  } else {
+    return childQuery?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix)
+      ? MessageStatus.CLOSURE_REQUEST : MessageStatus.AWAITING_RESPONSE;
+  }
+}
+
+function getMessageHeading(query: QmQuery): string {
+  if (query.isHmctsStaff === 'Yes') {
+    return i18n.pages.viewMessage.card.responseHeading;
+  } else {
+    return query?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix)
+      ? i18n.pages.viewMessage.card.closureRequestHeading : i18n.pages.viewMessage.card.followUpHeading;
   }
 }
 
 function convertQueriesToTableValues(queries: QmQuery[], idamId: string) {
   return queries
     .filter(qmQuery => !qmQuery.parentId)
-    .map(query => {
-        const parentQuery = getParentMessage(queries, query);
-        const childQuery = getChildMessage(queries, query);
+    .map(parentQuery => {
+        const childQuery = getChildMessage(queries, parentQuery);
         return {
-          id: query.id,
-          subject: query.subject,
+          id: parentQuery.id,
+          subject: parentQuery.subject,
           createdBy: getNameFromId(parentQuery, idamId),
           createdOn: formatDate(parentQuery.createdOn, true),
           updatedBy: getNameFromId(childQuery, idamId),
           updatedOn: formatDate(childQuery.createdOn, true),
-          status: getStatus(childQuery)
+          status: getStatus(queries, parentQuery)
         };
       }
     );
@@ -94,6 +97,7 @@ function formatQueryForView(query: QmQuery, idamId: string) {
   if (query.createdBy) {
     newQuery.name = getNameFromId(newQuery, idamId);
   }
+  newQuery.messageHeading = getMessageHeading(query);
   return newQuery;
 }
 
@@ -107,24 +111,29 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
     if (!parentQuery) {
       return res.redirect(paths.common.viewMessages);
     }
-    const selectedParentQuery: QmQuery = formatQueryForView(parentQuery, idamId);
-    const childrenQueries: QmQuery[] = getChildrenMessages(queries, selectedParentQuery)
-      .map(query => formatQueryForView(query, idamId));
-    const latestChildQuery = childrenQueries.length > 0 ? childrenQueries.at(-1) : selectedParentQuery;
-    const latestChildStatus = getStatus(latestChildQuery);
+    const childrenQueries: QmQuery[] = getChildrenMessages(queries, parentQuery);
+    const latestChildQuery = childrenQueries.length > 0 ? childrenQueries.at(-1) : parentQuery;
+
+    const parentQueryFormatted: QmQuery = formatQueryForView(parentQuery, idamId);
+    const childrenQueriesFormatted: QmQuery[] = childrenQueries.map(q => formatQueryForView(q, idamId));
+
+    const latestChildQueryFormatted = childrenQueriesFormatted.length > 0
+      ? childrenQueriesFormatted.at(-1) : parentQueryFormatted;
+
+    const latestChildStatus = getStatus(childrenQueries, latestChildQuery);
     const renderObj = {
       previousPage: paths.common.viewMessages,
-      parentQuery: selectedParentQuery,
-      childrenQueries: childrenQueries,
+      parentQuery: parentQueryFormatted,
+      childrenQueries: childrenQueriesFormatted,
       latestChildStatus: latestChildStatus,
       includeFollowUp: true,
-      followUpPath: getMessagePath(paths.common.followUpMessagePermission, selectedParentQuery.id),
-      closeMessagePath: getMessagePath(paths.common.closeMessage, selectedParentQuery.id)
+      followUpPath: getMessagePath(paths.common.followUpMessagePermission, parentQuery.id),
+      closeMessagePath: getMessagePath(paths.common.closeMessage, parentQuery.id)
     };
     if (latestChildStatus === MessageStatus.CLOSED) {
-      renderObj['closedMessageDate'] = latestChildQuery.createdOn;
+      renderObj['closedMessageDate'] = latestChildQueryFormatted.createdOn;
     } else {
-      renderObj['responseByDate'] = addDaysAndFormat(latestChildQuery.createdOn, 10, true);
+      renderObj['responseByDate'] = addDaysAndFormat(latestChildQueryFormatted.createdOn, 10, true);
     }
 
     return res.render('query-management/view-message.njk', renderObj);

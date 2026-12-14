@@ -3541,6 +3541,7 @@
         {
           "value": "helpWithEvidenceOrDocuments",
           "name": "I need help with evidence or documents",
+          "examples": "Upload evidence, view documents or report a problem with a document on your appeal.",
           "pageTitle": "I need help with evidence or documents",
           "bodyParagraphs": [
             "<p class=\"govuk-body\">Use this option if your question is about documents or evidence for your appeal.</p>",
@@ -3564,6 +3565,7 @@
         {
           "value": "requestAboutMyAppeal",
           "name": "I want to make a request about my appeal",
+          "examples": "Ask for more time, request a different hearing date or explain why your appeal is urgent.",
           "pageTitle": "I want to make a request about my appeal",
           "bodyParagraphs": [
             "<p class=\"govuk-body\">You can make a request about your appeal through your online appeal account by clicking ‘ask for something else’ link.</p>",
@@ -3592,6 +3594,7 @@
         {
           "value": "helpWithALegalRep",
           "name": "I need help with a legal representative",
+          "examples": "Get help with legal representatives or changing who represents you.",
           "pageTitle": "I need help with a legal representative",
           "bodyParagraphs": [
             "<p class=\"govuk-body\">Use this option if your question is about a legal representative.</p>",
@@ -3618,6 +3621,7 @@
         {
           "value": "helpFindingMyShareCode",
           "name": "I need help finding my share code",
+          "examples": "Find out how to get a share code.",
           "pageTitle": "I need help finding my share code",
           "bodyParagraphs": [
             "<p class=\"govuk-body\">Get help with how you can find your share code.  </p>",

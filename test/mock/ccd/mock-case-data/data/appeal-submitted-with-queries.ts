@@ -41,6 +41,7 @@ export default {
             'body': 'Some unresponded query details',
             'name': 'Some appellant',
             'subject': 'Some unresponded message subject',
+            'isHearingRelated': 'No',
             'createdBy': '71',
             'createdOn': '2026-11-11T14:54:51.265Z',
             'attachments': [

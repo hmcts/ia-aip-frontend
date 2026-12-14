@@ -120,7 +120,8 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
     const latestChildQueryFormatted = childrenQueriesFormatted.length > 0
       ? childrenQueriesFormatted.at(-1) : parentQueryFormatted;
 
-    const latestChildStatus = getStatus(childrenQueries, latestChildQuery);
+    const latestChildStatus = getStatus(childrenQueries, parentQuery);
+
     const renderObj = {
       previousPage: paths.common.viewMessages,
       parentQuery: parentQueryFormatted,

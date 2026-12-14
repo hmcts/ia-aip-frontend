@@ -14,7 +14,7 @@ Feature: Query management
     And I should see the queries table with 5 queries
     And I should see row 1 with values "Some unresponded message subject", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
     And I should see row 2 with values "Query that has been closed", "You", "11 November 2026", "The Tribunal", "11 November 2026", "Closed"
-    And I should see row 3 with values "Query that has been responded to", "You", "11 November 2026", "The Tribunal", "11 November 2026", "Responded"
+    And I should see row 3 with values "Query from old representative that has been responded to", "Previous representative", "11 November 2026", "The Tribunal", "11 November 2026", "Responded"
     And I should see row 4 with values "Query that has been followed up", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response to follow-up"
     And I should see row 5 with values "Query that has been requested to close", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response to closure request"
     And I check page accessibility
@@ -47,7 +47,7 @@ Feature: Query management
     When I click row 3 link
     Then I see "View message" in title
     And I see 2 query cards
-    And I see query card 1 with title "Your original message", subject "Query that has been responded to", details "Some query that has been responded to", attachments "No documents attached", hearingRelated "Yes", hearing date "01 January 2027", sent by "You", sent on "11 November 2026"
+    And I see query card 1 with title "Your original message", subject "Query from old representative that has been responded to", details "Some query that has been responded to", attachments "No documents attached", hearingRelated "Yes", hearing date "01 January 2027", sent by "Previous representative", sent on "11 November 2026"
     And I see query card 2 with title "Tribunal response", subject "", details "Some response to the query", attachments "No documents attached", hearingRelated "", hearing date "", sent by "The Tribunal", sent on "11 November 2026"
     And I dont see the reviewing message text
     And I see the responded text

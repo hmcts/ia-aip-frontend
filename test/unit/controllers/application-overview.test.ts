@@ -909,7 +909,7 @@ describe('Confirmation Page Controller', () => {
     };
     req.session.appeal.appealStatus = 'appealStarted';
     req.session.appeal.appealReferenceNumber = 'DRAFT';
-    req.session.appeal.qmCitizenQueries = {
+    req.session.appeal.qmLegalRepresentativeQueries = {
       roleOnCase: '',
       caseMessages: [
         { messageType: 'NewQuery' },
@@ -1523,7 +1523,7 @@ describe('Confirmation Page Controller', () => {
 
     it('returns false when no queries without parentId', () => {
       const appeal: Appeal = {
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           caseMessages: [
             { parentId: 'someId' },
             { parentId: 'someId2' },
@@ -1536,7 +1536,7 @@ describe('Confirmation Page Controller', () => {
 
     it('returns false when queries contain without parentId are not respond', () => {
       const appeal: Appeal = {
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           caseMessages: [
             { messageType: 'NewQuery' },
             { messageType: 'HMCTS' },
@@ -1549,7 +1549,7 @@ describe('Confirmation Page Controller', () => {
 
     it('returns false when queries contain without parentId are respond but are closed', () => {
       const appeal: Appeal = {
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           caseMessages: [
             { messageType: 'NewQuery' },
             { messageType: 'HMCTS' },
@@ -1562,7 +1562,7 @@ describe('Confirmation Page Controller', () => {
 
     it('returns true when queries contain without parentId are respond and not closed', () => {
       const appeal: Appeal = {
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           caseMessages: [
             { messageType: 'NewQuery' },
             { messageType: 'HMCTS' },

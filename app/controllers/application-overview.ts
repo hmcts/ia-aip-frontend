@@ -263,7 +263,7 @@ function getApplicationOverview(updateAppealService: UpdateAppealService) {
 }
 
 function hasNewMessage(appeal: Appeal): boolean {
-  const queries: QmQuery[] = appeal?.qmCitizenQueries?.caseMessages || [];
+  const queries: QmQuery[] = appeal?.qmLegalRepresentativeQueries?.caseMessages || [];
   return queries.some(qmQuery => {
     if (!qmQuery.parentId) {
       const latestChildQuery: QmQuery = getChildMessage(queries, qmQuery);

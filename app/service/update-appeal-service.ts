@@ -254,6 +254,7 @@ export default class UpdateAppealService {
           hearingDate: ccdQmQuery.hearingDate,
           isClosed: ccdQmQuery.isClosed,
           parentId: ccdQmQuery.parentId,
+          isHmctsStaff: ccdQmQuery.isHmctsStaff,
           attachments: ccdQmQuery.attachments ? this.mapSupportingDocumentsToEvidence(ccdQmQuery.attachments, documentMap) : []
         };
       })
@@ -277,6 +278,7 @@ export default class UpdateAppealService {
             hearingDate: query.hearingDate,
             isClosed: query.isClosed,
             parentId: query.parentId,
+            isHmctsStaff: query.isHmctsStaff,
             attachments: query.attachments ? this.mapEvidencesToSupportingDocument(query.attachments, documentMap) : []
           }
         };
@@ -880,7 +882,6 @@ export default class UpdateAppealService {
         date: listHearingDate
       },
       ...caseData.qmLegalRepresentativeQueries && { qmLegalRepresentativeQueries: this.mapQmQueriesCcdToAppeal(caseData.qmLegalRepresentativeQueries, documentMap) },
-      ...caseData.qmCitizenQueries && { qmCitizenQueries: this.mapQmQueriesCcdToAppeal(caseData.qmCitizenQueries, documentMap) },
       ...caseData.respondentDocuments && { respondentDocuments: this.mapDocsWithMetadataToEvidenceArray(caseData.respondentDocuments, documentMap) },
       ...caseData.legalRepresentativeDocuments && { legalRepresentativeDocuments: this.mapDocsWithMetadataToEvidenceArray(caseData.legalRepresentativeDocuments, documentMap) },
       ...caseData.additionalEvidenceDocuments && { additionalEvidenceDocuments: this.mapAdditionalEvidenceToDocumentWithDescriptionArray(caseData.additionalEvidenceDocuments, documentMap) },
@@ -1015,9 +1016,6 @@ export default class UpdateAppealService {
       },
       ...appeal.qmLegalRepresentativeQueries?.caseMessages && {
         qmLegalRepresentativeQueries: this.mapQmQueriesAppealToCcd(appeal.qmLegalRepresentativeQueries, appeal.documentMap)
-      },
-      ...appeal.qmCitizenQueries?.caseMessages && {
-        qmCitizenQueries: this.mapQmQueriesAppealToCcd(appeal.qmCitizenQueries, appeal.documentMap)
       },
       ...appeal.hasNlrSubmitted && { hasNlrSubmitted: appeal.hasNlrSubmitted },
       ...appeal.ftpaAppellantGrounds && { ftpaAppellantGrounds: appeal.ftpaAppellantGrounds },

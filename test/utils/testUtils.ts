@@ -55,7 +55,7 @@ function makeFileMock(suffix: string) {
   };
 }
 
-function createQueryMock(suffix: string, hasParentId?: boolean, parentId?: string, createdByCitizen?: boolean, futureDate?: boolean, isClosed?: boolean) {
+function createQueryMock(suffix: string, isHmctsStaff?: boolean, hasParentId?: boolean, parentId?: string, createdByCitizen?: boolean, futureDate?: boolean, isClosed?: boolean) {
   const date = new Date(2026, 1, 1).toISOString();
   const future = new Date(2030, 2, 2).toISOString();
 
@@ -66,7 +66,8 @@ function createQueryMock(suffix: string, hasParentId?: boolean, parentId?: strin
     createdOn: futureDate ? future : date,
     messageType: 'NewQuery' as CcdQmQueryMessageType,
     parentId: hasParentId ? parentId : undefined,
-    isClosed: isClosed ? 'Yes' : 'No' as 'Yes' | 'No'
+    isClosed: isClosed ? 'Yes' : 'No' as 'Yes' | 'No',
+    isHmctsStaff: isHmctsStaff ? 'Yes' : 'No' as 'Yes' | 'No',
   };
 }
 

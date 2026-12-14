@@ -354,7 +354,7 @@ describe('Common query functions', () => {
           familyName: 'someFamilyName'
         }
       } as AppealApplication;
-      req.session.appeal.qmCitizenQueries = {
+      req.session.appeal.qmLegalRepresentativeQueries = {
         roleOnCase: '',
         caseMessages: [
           createQueryMock('Two')
@@ -374,7 +374,7 @@ describe('Common query functions', () => {
             familyName: 'someFamilyName'
           }
         } as AppealApplication,
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           roleOnCase: '',
           caseMessages: [
             createQueryMock('Two'),
@@ -392,7 +392,7 @@ describe('Common query functions', () => {
       expect(req.session.appeal.messageDocs).to.be.undefined;
       expect(req.session.appeal.isHearingRelated).to.be.undefined;
 
-      const newQuery = req.session.appeal.qmCitizenQueries.caseMessages[1];
+      const newQuery = req.session.appeal.qmLegalRepresentativeQueries.caseMessages[1];
       expect(newQuery.attachments).to.have.length(1);
       expect(newQuery.body).to.equal('someMessageDetails');
       expect(newQuery.createdBy).to.equal('idamUID');
@@ -424,7 +424,7 @@ describe('Common query functions', () => {
             familyName: 'someFamilyName'
           }
         } as AppealApplication,
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           roleOnCase: '',
           caseMessages: [
             sinon.match.any
@@ -442,19 +442,27 @@ describe('Common query functions', () => {
   });
 
   describe('getNameFromId', () => {
-    const query = { createdBy: undefined };
-    it('returns The Tribunal if no query createdBy', () => {
-      expect(getNameFromId(query, 'idamId')).to.equal('The Tribunal');
+    const query = { createdBy: undefined, isHmctsStaff: undefined };
+    it('returns Previous representative if no query createdBy', () => {
+      expect(getNameFromId(query, 'idamId')).to.equal('Previous representative');
     });
 
-    it('returns The Tribunal if idam id does not match query created by', () => {
+    it('returns The Tribunal if isHmctsStaff not No', () => {
       query.createdBy = 'otherId';
+      query.isHmctsStaff = 'Yes';
       expect(getNameFromId(query, 'idamId')).to.equal('The Tribunal');
     });
 
-    it('returns You if idam id does match query created by', () => {
+    it('returns You if isHmctsStaff Yes and idam id does match query created by', () => {
       query.createdBy = 'idamId';
+      query.isHmctsStaff = 'No';
       expect(getNameFromId(query, 'idamId')).to.equal('You');
+    });
+
+    it('returns Previous representative if isHmctsStaff Yes and idam id does not match query created by', () => {
+      query.createdBy = 'idamId';
+      query.isHmctsStaff = 'No';
+      expect(getNameFromId(query, 'otherIdamId')).to.equal('Previous representative');
     });
   });
 });

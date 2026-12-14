@@ -31,7 +31,7 @@ export default {
     'submissionOutOfTime': 'No',
     'homeOfficeReferenceNumber': 'A1234567',
     'cmaRequirements': {},
-    'qmCitizenQueries': {
+    'qmLegalRepresentativeQueries': {
       'roleOnCase': '',
       'caseMessages': [
         {

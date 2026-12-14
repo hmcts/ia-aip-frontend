@@ -71,16 +71,12 @@ function convertQueriesToTableValues(queries: QmQuery[], idamId: string) {
 
 function getViewMessagesPage(req: Request, res: Response, next: NextFunction) {
   const idamId: string = req.idam?.userDetails?.uid || '';
-  const citizenQmQueries = req.session.appeal?.qmCitizenQueries?.caseMessages ? [...req.session.appeal.qmCitizenQueries.caseMessages] : [];
+  const citizenQmQueries = req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages ? [...req.session.appeal.qmLegalRepresentativeQueries.caseMessages] : [];
   const citizenMessages: TableQmMessage[] = convertQueriesToTableValues(citizenQmQueries, idamId);
-  const legalRepQmQueries = req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages ? [...req.session.appeal.qmLegalRepresentativeQueries.caseMessages] : [];
-  const legalRepMessages: TableQmMessage[] = convertQueriesToTableValues(legalRepQmQueries, idamId);
   try {
     return res.render('query-management/view-messages.njk', {
       previousPage: paths.common.overview,
-      citizenQueries: citizenMessages,
-      // TODO remove this if not wanting to see old LR messages
-      oldLegalRepQueries: legalRepMessages
+      citizenQueries: citizenMessages
     });
   } catch (e) {
     next(e);
@@ -101,51 +97,46 @@ function formatQueryForView(query: QmQuery, idamId: string) {
   return newQuery;
 }
 
-function getViewMessagePage(isCitizenQuery: boolean) {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    try {
-      deleteTemporaryMessageFields(req);
-      const queries = (isCitizenQuery ? req.session.appeal?.qmCitizenQueries : req.session.appeal?.qmLegalRepresentativeQueries)?.caseMessages || [];
-      const parentQueryId = req.params.id;
-      const idamId: string = req.idam?.userDetails?.uid || '';
-      const parentQuery: QmQuery = queries.find(q => q.id === parentQueryId);
-      if (!parentQuery) {
-        return res.redirect(paths.common.viewMessages);
-      }
-      const selectedParentQuery: QmQuery = formatQueryForView(parentQuery, idamId);
-      const childrenQueries: QmQuery[] = getChildrenMessages(queries, selectedParentQuery)
-        .map(query => formatQueryForView(query, idamId));
-      const latestChildQuery = childrenQueries.length > 0 ? childrenQueries.at(-1) : selectedParentQuery;
-      const latestChildStatus = getStatus(latestChildQuery);
-      const renderObj = {
-        previousPage: paths.common.viewMessages,
-        parentQuery: selectedParentQuery,
-        childrenQueries: childrenQueries,
-        latestChildStatus: latestChildStatus,
-        includeFollowUp: isCitizenQuery,
-        followUpPath: getMessagePath(paths.common.followUpMessagePermission, selectedParentQuery.id),
-        closeMessagePath: getMessagePath(paths.common.closeMessage, selectedParentQuery.id)
-      };
-      if (latestChildStatus === MessageStatus.CLOSED) {
-        renderObj['closedMessageDate'] = latestChildQuery.createdOn;
-      } else {
-        renderObj['responseByDate'] = addDaysAndFormat(latestChildQuery.createdOn, 10, true);
-      }
-
-      return res.render('query-management/view-message.njk', renderObj);
-    } catch (e) {
-      next(e);
+function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
+  try {
+    deleteTemporaryMessageFields(req);
+    const queries = req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages || [];
+    const parentQueryId = req.params.id;
+    const idamId: string = req.idam?.userDetails?.uid || '';
+    const parentQuery: QmQuery = queries.find(q => q.id === parentQueryId);
+    if (!parentQuery) {
+      return res.redirect(paths.common.viewMessages);
     }
-  };
-}
+    const selectedParentQuery: QmQuery = formatQueryForView(parentQuery, idamId);
+    const childrenQueries: QmQuery[] = getChildrenMessages(queries, selectedParentQuery)
+      .map(query => formatQueryForView(query, idamId));
+    const latestChildQuery = childrenQueries.length > 0 ? childrenQueries.at(-1) : selectedParentQuery;
+    const latestChildStatus = getStatus(latestChildQuery);
+    const renderObj = {
+      previousPage: paths.common.viewMessages,
+      parentQuery: selectedParentQuery,
+      childrenQueries: childrenQueries,
+      latestChildStatus: latestChildStatus,
+      includeFollowUp: true,
+      followUpPath: getMessagePath(paths.common.followUpMessagePermission, selectedParentQuery.id),
+      closeMessagePath: getMessagePath(paths.common.closeMessage, selectedParentQuery.id)
+    };
+    if (latestChildStatus === MessageStatus.CLOSED) {
+      renderObj['closedMessageDate'] = latestChildQuery.createdOn;
+    } else {
+      renderObj['responseByDate'] = addDaysAndFormat(latestChildQuery.createdOn, 10, true);
+    }
 
+    return res.render('query-management/view-message.njk', renderObj);
+  } catch (e) {
+    next(e);
+  }
+}
 
 function setupViewMessageController(middleware: Middleware[]): Router {
   const router = Router();
   router.get(paths.common.viewMessages, middleware, getViewMessagesPage);
-  router.get(paths.common.viewMessage, middleware, getViewMessagePage(true));
-  // TODO remove this if not wanting to see old LR queries
-  router.get(paths.common.viewLrMessage, middleware, getViewMessagePage(false));
+  router.get(paths.common.viewMessage, middleware, getViewMessagePage);
   return router;
 }
 

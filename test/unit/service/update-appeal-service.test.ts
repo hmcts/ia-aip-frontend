@@ -546,8 +546,7 @@ describe('update-appeal-service', () => {
           reason: null
         },
         hearingRequirements: {} as Partial<HearingRequirements>,
-        qmLegalRepresentativeQueries: {} as Partial<CcdQmQueryObj>,
-        qmCitizenQueries: {} as Partial<CcdQmQueryObj>
+        qmLegalRepresentativeQueries: {} as Partial<CcdQmQueryObj>
       } as Partial<Appeal>;
 
       witness1 = { witnessPartyId: '1', witnessGivenNames: 'witness', witnessFamilyName: '1' };
@@ -1357,6 +1356,7 @@ describe('update-appeal-service', () => {
             createdOn: '2026-01-01',
             messageType: 'question',
             isHearingRelated: 'Yes',
+            isHmctsStaff: 'Yes',
             attachments: [{
               fileId: 'fileId',
               name: 'name'
@@ -1382,6 +1382,7 @@ describe('update-appeal-service', () => {
               messageType: 'question',
               hearingDate: undefined,
               isClosed: undefined,
+              isHmctsStaff: 'Yes',
               parentId: undefined,
               isHearingRelated: 'Yes',
               attachments: [{
@@ -1397,8 +1398,8 @@ describe('update-appeal-service', () => {
       });
     });
 
-    it('converts qmCitizenQueries with attachments', () => {
-      emptyApplication.qmCitizenQueries = {
+    it('converts qmLegalRepresentativeQueries with attachments', () => {
+      emptyApplication.qmLegalRepresentativeQueries = {
         roleOnCase: 'someRole',
         caseMessages: [
           {
@@ -1412,6 +1413,7 @@ describe('update-appeal-service', () => {
             isHearingRelated: 'Yes',
             hearingDate: '2027-01-01',
             isClosed: 'Yes',
+            isHmctsStaff: 'No',
             parentId: 'some-id',
             attachments: [{
               fileId: 'fileId',
@@ -1424,7 +1426,7 @@ describe('update-appeal-service', () => {
 
       const caseData = updateAppealService.convertToCcdCaseData(emptyApplication);
 
-      expect(caseData.qmCitizenQueries).deep.equal({
+      expect(caseData.qmLegalRepresentativeQueries).deep.equal({
         roleOnCase: 'someRole',
         caseMessages: [
           {
@@ -1439,6 +1441,7 @@ describe('update-appeal-service', () => {
               isHearingRelated: 'Yes',
               hearingDate: '2027-01-01',
               isClosed: 'Yes',
+              isHmctsStaff: 'No',
               parentId: 'some-id',
               attachments: [{
                 'value': {
@@ -1453,8 +1456,8 @@ describe('update-appeal-service', () => {
       });
     });
 
-    it('converts qmCitizenQueries without attachments', () => {
-      emptyApplication.qmCitizenQueries = {
+    it('converts qmLegalRepresentativeQueries without attachments', () => {
+      emptyApplication.qmLegalRepresentativeQueries = {
         roleOnCase: 'someRole',
         caseMessages: [
           {
@@ -1465,6 +1468,7 @@ describe('update-appeal-service', () => {
             createdBy: 'John Smith',
             createdOn: '2026-01-01',
             messageType: 'question',
+            isHmctsStaff: 'Yes',
             isHearingRelated: 'Yes',
             hearingDate: '2027-01-01',
             isClosed: 'Yes',
@@ -1476,7 +1480,7 @@ describe('update-appeal-service', () => {
 
       const caseData = updateAppealService.convertToCcdCaseData(emptyApplication);
 
-      expect(caseData.qmCitizenQueries).deep.equal({
+      expect(caseData.qmLegalRepresentativeQueries).deep.equal({
         roleOnCase: 'someRole',
         caseMessages: [
           {
@@ -1488,6 +1492,7 @@ describe('update-appeal-service', () => {
               createdBy: 'John Smith',
               createdOn: '2026-01-01',
               messageType: 'question',
+              isHmctsStaff: 'Yes',
               isHearingRelated: 'Yes',
               hearingDate: '2027-01-01',
               isClosed: 'Yes',
@@ -2291,9 +2296,9 @@ describe('update-appeal-service', () => {
       expect(appealData.qmLegalRepresentativeQueries.caseMessages[0].attachments[0].name).to.equal('name');
     });
 
-    it('converts qmCitizenQueries with attachments', () => {
+    it('converts qmLegalRepresentativeQueries with attachments', () => {
       const caseData: Partial<CaseData> = {
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           roleOnCase: 'someRole',
           caseMessages: [
             {
@@ -2328,9 +2333,9 @@ describe('update-appeal-service', () => {
 
       const appealData = updateAppealService.mapCcdCaseToAppeal(appeal as CcdCaseDetails);
 
-      expect(appealData.qmCitizenQueries.roleOnCase).to.equal('someRole');
-      expect(appealData.qmCitizenQueries.caseMessages).to.have.lengthOf(1);
-      expect(appealData.qmCitizenQueries.caseMessages[0]).to.deep.contain(
+      expect(appealData.qmLegalRepresentativeQueries.roleOnCase).to.equal('someRole');
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages).to.have.lengthOf(1);
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages[0]).to.deep.contain(
         {
           id: '1',
           body: 'Test message',
@@ -2341,13 +2346,13 @@ describe('update-appeal-service', () => {
           messageType: 'NewQuery',
           isHearingRelated: 'Yes'
         });
-      expect(appealData.qmCitizenQueries.caseMessages[0].attachments).to.have.lengthOf(1);
-      expect(appealData.qmCitizenQueries.caseMessages[0].attachments[0].name).to.equal('name');
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages[0].attachments).to.have.lengthOf(1);
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages[0].attachments[0].name).to.equal('name');
     });
 
-    it('converts qmCitizenQueries without attachments', () => {
+    it('converts qmLegalRepresentativeQueries without attachments', () => {
       const caseData: Partial<CaseData> = {
-        qmCitizenQueries: {
+        qmLegalRepresentativeQueries: {
           roleOnCase: 'someRole',
           caseMessages: [
             {
@@ -2376,9 +2381,9 @@ describe('update-appeal-service', () => {
 
       const appealData = updateAppealService.mapCcdCaseToAppeal(appeal as CcdCaseDetails);
 
-      expect(appealData.qmCitizenQueries.roleOnCase).to.equal('someRole');
-      expect(appealData.qmCitizenQueries.caseMessages).to.have.lengthOf(1);
-      expect(appealData.qmCitizenQueries.caseMessages[0]).to.deep.contain(
+      expect(appealData.qmLegalRepresentativeQueries.roleOnCase).to.equal('someRole');
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages).to.have.lengthOf(1);
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages[0]).to.deep.contain(
         {
           id: '1',
           body: 'Test message',
@@ -2392,7 +2397,7 @@ describe('update-appeal-service', () => {
           isClosed: 'Yes',
           parentId: 'some-id'
         });
-      expect(appealData.qmCitizenQueries.caseMessages[0].attachments).to.have.lengthOf(0);
+      expect(appealData.qmLegalRepresentativeQueries.caseMessages[0].attachments).to.have.lengthOf(0);
     });
 
   });

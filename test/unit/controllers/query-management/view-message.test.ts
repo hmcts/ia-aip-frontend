@@ -156,13 +156,13 @@ describe('View messages controller', () => {
     });
   });
 
-  function createTableQueryMock(suffix: string, createdByCitizen?: boolean, updatedByCitizen?: boolean, createdFutureDate?: boolean, updatedFutureDate?: boolean, status?: string) {
+  function createTableQueryMock(suffix: string, createdBy?: string, updatedBy?: string, createdFutureDate?: boolean, updatedFutureDate?: boolean, status?: string) {
     return {
       id: 'someId' + suffix,
       subject: 'someSubject' + suffix,
-      createdBy: createdByCitizen ? 'You' : 'The Tribunal',
+      createdBy: createdBy,
       createdOn: createdFutureDate ? '02 March 2030' : '01 February 2026',
-      updatedBy: updatedByCitizen ? 'You' : 'The Tribunal',
+      updatedBy: updatedBy,
       updatedOn: updatedFutureDate ? '02 March 2030' : '01 February 2026',
       status: status
     };
@@ -170,15 +170,17 @@ describe('View messages controller', () => {
 
   describe('convertQueriesToTableValues', () => {
     it('convertQueriesToTableValues filters correctly', () => {
-      const queryOne = createQueryMock('One', true, 'someIdTwo', false, true, true);
-      const queryTwo = createQueryMock('Two', false, '', true);
-      const queryThree = createQueryMock('Three', false);
-      const queries = [queryOne, queryThree, queryTwo];
+      const queryOne = createQueryMock('One', true, true, 'someIdTwo', false, true, true);
+      const queryTwo = createQueryMock('Two', false, false, '', true);
+      const queryThree = createQueryMock('Three', true, false);
+      const queryFour = createQueryMock('Four', false, false, '', false);
+      const queries = [queryOne, queryThree, queryTwo, queryFour];
       const final = convertQueriesToTableValues(queries, 'citizenIdamUid');
-      expect(final).to.have.length(2);
+      expect(final).to.have.length(3);
       expect(final).to.deep.equal([
-        createTableQueryMock('Three', false, false, false, false, 'Awaiting response'),
-        createTableQueryMock('Two', true, false, false, true, 'Closed'),
+        createTableQueryMock('Three', 'The Tribunal', 'The Tribunal', false, false, 'Awaiting response'),
+        createTableQueryMock('Two', 'You', 'The Tribunal', false, true, 'Closed'),
+        createTableQueryMock('Four', 'Previous representative', 'Previous representative', false, false, 'Awaiting response')
       ]);
     });
   });
@@ -189,24 +191,20 @@ describe('View messages controller', () => {
 
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-messages.njk', {
         previousPage: paths.common.overview,
-        citizenQueries: [],
-        oldLegalRepQueries: []
+        citizenQueries: []
       });
     });
 
     it('getViewMessagesPage renders with non-empty table if queries', () => {
       const citizenQueries = [createQueryMock('One'), createQueryMock('Two')];
       const lrQueries = [createQueryMock('Three')];
-      req.session.appeal.qmCitizenQueries = { roleOnCase: '', caseMessages: citizenQueries };
-      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: lrQueries };
+      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: citizenQueries };
       getViewMessagesPage(req as Request, res as Response, next);
 
       const citizenTable = convertQueriesToTableValues(citizenQueries, 'someIdamId');
-      const lrTable = convertQueriesToTableValues(lrQueries, 'someIdamId');
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-messages.njk', {
         previousPage: paths.common.overview,
-        citizenQueries: citizenTable,
-        oldLegalRepQueries: lrTable
+        citizenQueries: citizenTable
       });
     });
 
@@ -222,7 +220,7 @@ describe('View messages controller', () => {
 
   describe('formatQueryForView', () => {
     it('returns same object if no values to format', () => {
-      const query: QmQuery = createQueryMock('', false, '', true);
+      const query: QmQuery = createQueryMock('', true, false, '', true);
       query.createdOn = undefined;
       query.createdBy = undefined;
       const newQ = formatQueryForView(query, 'citizenIdamUid');
@@ -231,10 +229,11 @@ describe('View messages controller', () => {
     });
 
     it('returns formatted object if values to format', () => {
-      const query: QmQuery = createQueryMock('', false, '', true);
+      const query: QmQuery = createQueryMock('', true, false, '', true);
       query.hearingDate = '2020-10-01';
       query.createdOn = new Date(2019, 10, 11).toISOString();
       query.createdBy = 'citizenIdamUid';
+      query.isHmctsStaff = 'No';
       const newQ = formatQueryForView(query, 'citizenIdamUid');
 
       expect(newQ).to.not.deep.equal(query);
@@ -257,8 +256,8 @@ describe('View messages controller', () => {
   });
 
   describe('getViewMessagePage', () => {
-    const queryOne = createQueryMock('One', true, 'someIdTwo', false, true, true);
-    const queryTwo = createQueryMock('Two', false, '', true);
+    const queryOne = createQueryMock('One', true, true, 'someIdTwo', false, true, true);
+    const queryTwo = createQueryMock('Two', true, false, '', true);
     const queryThree = createQueryMock('Three', false);
     const queries = [queryOne, queryThree, queryTwo];
     it('getViewMessagePage redirects to viewMessages if no valid parent query', () => {
@@ -268,7 +267,7 @@ describe('View messages controller', () => {
       req.session.appeal.hearingDate = hearingDate;
       req.session.appeal.isHearingRelated = 'Yes';
 
-      getViewMessagePage(false)(req as Request, res as Response, next);
+      getViewMessagePage(req as Request, res as Response, next);
 
       expect(req.session.appeal.messageSubject).to.be.undefined;
       expect(req.session.appeal.messageDetails).to.be.undefined;
@@ -281,9 +280,9 @@ describe('View messages controller', () => {
     });
 
     it('getViewMessagePage renders to page if valid parent query One', () => {
-      req.session.appeal.qmCitizenQueries = { roleOnCase: '', caseMessages: queries };
+      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: queries };
       req.params.id = queryOne.id;
-      getViewMessagePage(true)(req as Request, res as Response, next);
+      getViewMessagePage(req as Request, res as Response, next);
 
       expect(redirectStub).to.not.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
@@ -299,9 +298,9 @@ describe('View messages controller', () => {
     });
 
     it('getViewMessagePage renders to page if valid parent query Two', () => {
-      req.session.appeal.qmCitizenQueries = { roleOnCase: '', caseMessages: queries };
+      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: queries };
       req.params.id = queryTwo.id;
-      getViewMessagePage(true)(req as Request, res as Response, next);
+      getViewMessagePage(req as Request, res as Response, next);
 
       expect(redirectStub).to.not.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
@@ -317,9 +316,9 @@ describe('View messages controller', () => {
     });
 
     it('getViewMessagePage renders to page if valid parent query Three', () => {
-      req.session.appeal.qmCitizenQueries = { roleOnCase: '', caseMessages: queries };
+      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: queries };
       req.params.id = queryThree.id;
-      getViewMessagePage(true)(req as Request, res as Response, next);
+      getViewMessagePage(req as Request, res as Response, next);
 
       expect(redirectStub).to.not.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
@@ -334,34 +333,14 @@ describe('View messages controller', () => {
       });
     });
 
-    it('getViewMessagePage redirects if LR with only citizen queries', () => {
-      req.session.appeal.qmCitizenQueries = { roleOnCase: '', caseMessages: queries };
-      req.params.id = queryThree.id;
-
-      getViewMessagePage(false)(req as Request, res as Response, next);
-
-      expect(renderStub).to.not.be.called;
-      expect(redirectStub).to.be.calledOnceWith(paths.common.viewMessages);
-    });
-
-    it('getViewMessagePage redirects if citizen with only LR queries', () => {
-      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: queries };
-      req.params.id = queryThree.id;
-
-      getViewMessagePage(true)(req as Request, res as Response, next);
-
-      expect(renderStub).to.not.be.called;
-      expect(redirectStub).to.be.calledOnceWith(paths.common.viewMessages);
-    });
-
     it('catches error if thrown', () => {
       const error = new Error('the error');
       renderStub.throws(error);
 
-      req.session.appeal.qmCitizenQueries = { roleOnCase: '', caseMessages: queries };
+      req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: queries };
       req.params.id = queryThree.id;
 
-      getViewMessagePage(true)(req as Request, res as Response, next);
+      getViewMessagePage(req as Request, res as Response, next);
 
       expect(next.calledOnceWith(error)).to.equal(true);
     });
@@ -373,8 +352,7 @@ describe('View messages controller', () => {
 
       setupViewMessageController([]);
       expect(routerGetStub.calledWith(paths.common.viewMessages, [], getViewMessagesPage)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.viewMessage)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.viewLrMessage)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.common.viewMessage, [], getViewMessagePage)).to.equal(true);
     });
   });
 });

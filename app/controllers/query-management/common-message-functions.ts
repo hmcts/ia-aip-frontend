@@ -85,10 +85,10 @@ export async function postMessage(req: Request, specificQmFieldsToAdd: QmQuery, 
   const appeal: Appeal = {
     ...req.session.appeal
   };
-  if (req.session.appeal?.qmCitizenQueries?.caseMessages?.length > 0) {
-    appeal.qmCitizenQueries.caseMessages.push(qmQuery);
+  if (req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages?.length > 0) {
+    appeal.qmLegalRepresentativeQueries.caseMessages.push(qmQuery);
   } else {
-    appeal.qmCitizenQueries = {
+    appeal.qmLegalRepresentativeQueries = {
       roleOnCase: '',
       caseMessages: [qmQuery]
     };
@@ -105,5 +105,9 @@ export async function postMessage(req: Request, specificQmFieldsToAdd: QmQuery, 
 }
 
 export function getNameFromId(query: QmQuery, idamId: string) {
-  return query?.createdBy === idamId ? 'You' : 'The Tribunal';
+  if (query.isHmctsStaff != 'Yes') {
+    return query?.createdBy === idamId ? 'You' : 'Previous representative';
+  } else {
+    return 'The Tribunal';
+  }
 }

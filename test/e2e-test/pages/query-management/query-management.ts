@@ -148,27 +148,74 @@ module.exports = {
       await I.see('Return to appeal overview', 'a.govuk-button');
     });
 
+
     When('I see the message sharing permission page content', async () => {
-      await I.see('Sharing this message with the other party', 'h2.govuk-heading-m');
-      await I.see('All messages sent using this system are shared with the other party in the case as well as being sent to the Tribunal.', 'p.govuk-body');
+      await I.see('Sharing your message with the Home Office', 'h2.govuk-heading-m');
+      await I.see(
+          'Messages you send to the Tribunal are normally shared with the Home Office.\nThis allows both parties to see information about your appeal.',
+          'p.govuk-body'
+      );
 
       await I.see('Asking not to share your message', 'h2.govuk-heading-m');
-      await I.see('You can ask not to share your message with the other party. The reasons for not sharing your message must be valid and the judge may decide that your message should be shared.', 'p.govuk-body');
-      await I.see('Valid reasons for keeping a message between you and the Tribunal include the message being about:', 'p.govuk-body');
-      await I.see('abc', 'li');
-      await I.see('xyz', 'li');
-      await I.see('If you need to send a message to the Tribunal and you do not want the other party to see it, email contactia@justice.gov.uk.', 'p.govuk-body');
-      await I.see('Explain why the message should be kept between you and the Tribunal and make sure you include your full name and reference.', 'div.govuk-inset-text');
+      await I.see(
+          'If you do not want your message shared with the Home Office, you must have a valid reason.',
+          'p.govuk-body'
+      );
+
+      await I.see('Valid reasons may include:', 'p.govuk-body');
+
+      // Check the list items
+      await I.see(
+          'sharing your message could put you or someone else at risk.',
+          'li'
+      );
+      await I.see(
+          'your message contains private medical or personal information that you believe should not be shared.',
+          'li'
+      );
+      await I.see(
+          'your message contains information that you believe should only be seen by the Tribunal.',
+          'li'
+      );
+
+      await I.see('Safety concerns:', 'li strong');
+      await I.see('Sensitive personal information:', 'li strong');
+      await I.see('Confidential information:', 'li strong');
+
+      await I.see(
+          'The Tribunal will decide whether your reason is valid and whether your message can be kept confidential.',
+          'p.govuk-body'
+      );
+
+      await I.see('If you do not want your message shared, email', 'p.govuk-body');
+      await I.seeElement('a[href="mailto:contactia@justice.gov.uk"]');
+
+      await I.see('In your email, include:', 'p.govuk-body');
+
+      await I.see('your full name', 'li');
+      await I.see('your appeal reference number', 'li');
+      await I.see('the message you want to send', 'li');
+      await I.see(
+          'why you do not want the message shared with the Home Office',
+          'li'
+      );
 
       await I.see('Confirm your message can be shared', 'h3.govuk-heading-s');
-      await I.see('Yes, I agree my message can be shared with the other party', 'label.govuk-label');
+      await I.see(
+          'Before continuing, you must confirm that you agree to your message being shared with the Home Office.',
+          'p'
+      );
+      await I.see(
+          'I understand that my message will be shared with the Home Office.',
+          'label.govuk-label'
+      );
 
       await I.see('Continue', 'button.govuk-button');
       await I.see('Cancel', 'a.cancel-button');
     });
 
     Then('I check the agreement', async () => {
-      await I.click('Yes, I agree my message can be shared with the other party');
+      await I.click('I understand that my message will be shared with the Home Office.');
     });
 
     When('I see the Send a message page content', async () => {

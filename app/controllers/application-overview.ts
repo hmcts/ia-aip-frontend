@@ -204,25 +204,6 @@ function getApplicationOverview(updateAppealService: UpdateAppealService) {
       const hasNlr = hasActiveNlr(req.session.appeal);
       const appealInProgress = isAppealInProgress(appealStatus, isCitizen);
 
-      const showQueryManagement = isCitizen
-          && ![States.APPEAL_STARTED.id].includes(appealStatus || '');
-
-      console.info(`Query Management debug:
-      isCitizen: ${isCitizen}
-      isNonLegalRep: ${req.session.isNonLegalRep}
-      appealStatus: ${appealStatus}
-      appealStartedId: ${States.APPEAL_STARTED.id}
-      showQueryManagement: ${showQueryManagement}
-    ` );
-      deleteTemporaryMessageFields(req);
-
-      console.info('DEBUG Query Management:', {
-        isCitizen,
-        appealStatus,
-        appealStartedId: States.APPEAL_STARTED.id,
-        showQueryManagement
-      });
-
       return res.render('application-overview.njk', {
         name: loggedInUserFullName,
         appealRefNumber: appealRefNumber,

@@ -3653,19 +3653,27 @@
     },
     "sendMessagePermission": {
       "title": "Message sharing permission",
-      "subsectionOne": "Sharing this message with the other party",
-      "paragraphOne": "All messages sent using this system are shared with the other party in the case as well as being sent to the Tribunal.",
+      "subsectionOne": "Sharing your message with the Home Office",
+      "paragraphOne": "Messages you send to the Tribunal are normally shared with the Home Office.\nThis allows both parties to see information about your appeal.",
       "subsectionTwo": "Asking not to share your message",
-      "paragraphTwo": "You can ask not to share your message with the other party. The reasons for not sharing your message must be valid and the judge may decide that your message should be shared.",
-      "preList": "Valid reasons for keeping a message between you and the Tribunal include the message being about:",
+      "paragraphTwo": "If you do not want your message shared with the Home Office, you must have a valid reason.",
+      "preList": "Valid reasons may include:",
       "listOptions": [
-        "abc",
-        "xyz"
+        "<b>Safety concerns:</b> sharing your message could put you or someone else at risk.",
+        "<b>Sensitive personal information:</b> your message contains private medical or personal information that you believe should not be shared.",
+        "<b>Confidential information:</b> your message contains information that you believe should only be seen by the Tribunal."
       ],
-      "paragraphThree": "If you need to send a message to the Tribunal and you do not want the other party to see it, email <a class=\"govuk-link govuk-link--no-visited-state\" href=\"mailto:contactia@justice.gov.uk\">contactia@justice.gov.uk</a>.",
-      "helpText": "Explain why the message should be kept between you and the Tribunal and make sure you include your full name and reference.",
+      "paragraphThree": "The Tribunal will decide whether your reason is valid and whether your message can be kept confidential.\nIf you do not want your message shared, email <a class=\"govuk-link govuk-link--no-visited-state\" href=\"mailto:contactia@justice.gov.uk\">contactia@justice.gov.uk</a>.",
+      "helpText": "In your email, include:",
+      "helpList": [
+        "your full name",
+        "your appeal reference number",
+        "the message you want to send",
+        "why you do not want the message shared with the Home Office"
+      ],
       "statementTitle": "Confirm your message can be shared",
-      "statement": "Yes, I agree my message can be shared with the other party"
+      "statementHelpText": "Before continuing, you must confirm that you agree to your message being shared with the Home Office.",
+      "statement": "I understand that my message will be shared with the Home Office."
     },
     "sendMessage": {
       "title": "Send a message",

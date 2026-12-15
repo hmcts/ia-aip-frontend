@@ -22,9 +22,12 @@
     {% endfor %}
   </ul>
   <p class="govuk-body">{{ i18n.pages.sendMessagePermission.paragraphThree | safe }}</p>
-  {{ govukInsetText({
-    text: i18n.pages.sendMessagePermission.helpText
-  }) }}
+  <p class="govuk-body">{{ i18n.pages.sendMessagePermission.helpText }}</p>
+  <ul class='govuk-list govuk-list--bullet'>
+      {% for text in i18n.pages.sendMessagePermission.helpList %}
+        <li>{{ text }}</li>
+      {% endfor %}
+    </ul>
 
   <form action="{{ formAction }}" method="post">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
@@ -33,7 +36,7 @@
       name: "statement",
       fieldset: {
         legend: {
-          html: "<h3 class='govuk-heading-s'>" + i18n.pages.sendMessagePermission.statementTitle + "</h3>",
+          html: "<h3 class='govuk-heading-s'>" + i18n.pages.sendMessagePermission.statementTitle + "</h3>" + "<p>" + i18n.pages.sendMessagePermission.statementHelpText + "</p>",
           isPageHeading: false,
           classes: "govuk-fieldset__legend--l"
         }

@@ -3659,9 +3659,9 @@
       "paragraphTwo": "If you do not want your message shared with the Home Office, you must have a valid reason.",
       "preList": "Valid reasons may include:",
       "listOptions": [
-        "<b>Safety concerns:</b> sharing your message could put you or someone else at risk.",
-        "<b>Sensitive personal information:</b> your message contains private medical or personal information that you believe should not be shared.",
-        "<b>Confidential information:</b> your message contains information that you believe should only be seen by the Tribunal."
+        "<strong>Safety concerns:</strong> sharing your message could put you or someone else at risk.",
+        "<strong>Sensitive personal information:</strong> your message contains private medical or personal information that you believe should not be shared.",
+        "<strong>Confidential information:</strong> your message contains information that you believe should only be seen by the Tribunal."
       ],
       "paragraphThree": "The Tribunal will decide whether your reason is valid and whether your message can be kept confidential.\nIf you do not want your message shared, email <a class=\"govuk-link govuk-link--no-visited-state\" href=\"mailto:contactia@justice.gov.uk\">contactia@justice.gov.uk</a>.",
       "helpText": "In your email, include:",

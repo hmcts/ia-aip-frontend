@@ -18,7 +18,7 @@ import Logger, { getLogLabel } from '../utils/logger';
 import { payLaterForApplicationNeeded, payNowForApplicationNeeded } from '../utils/payments-utils';
 import { buildProgressBarStages } from '../utils/progress-bar-utils';
 import { getAppealApplicationHistory } from '../utils/timeline-utils';
-import { deleteTemporaryMessageFields, hasActiveNlr, hasPendingTimeExtension, yesNoToBool } from '../utils/utils';
+import { hasActiveNlr, hasPendingTimeExtension, yesNoToBool } from '../utils/utils';
 import { ErrorCode } from './cases-list';
 import { getChildMessage, getStatus, MessageStatus } from './query-management/view-message';
 

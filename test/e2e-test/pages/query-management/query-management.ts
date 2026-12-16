@@ -203,7 +203,7 @@ module.exports = {
       await I.see('Confirm your message can be shared', 'h3.govuk-heading-s');
       await I.see(
           'Before continuing, you must confirm that you agree to your message being shared with the Home Office.',
-          'p'
+          'p.govuk-body'
       );
       await I.see(
           'I understand that my message will be shared with the Home Office.',

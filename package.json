@@ -153,6 +153,7 @@
   },
   "packageManager": "yarn@4.10.3",
   "resolutions": {
-    "csurf/cookie": "0.7.2"
+    "csurf/cookie": "0.7.2",
+    "node-gyp": "^13.2.0"
   }
 }

@@ -23,6 +23,7 @@ const logLabel: string = getLogLabel(__filename);
 
 let mainServer: https.Server;
 const mockServers: { server: any; port: number }[] = [];
+let isBootstrapped = false;
 
 async function startMockServer(port: number, setupFns: ((ms: any) => Promise<void>)[]) {
   const mockServer: Mockttp = getLocal({ debug: false });
@@ -36,6 +37,12 @@ async function startMockServer(port: number, setupFns: ((ms: any) => Promise<voi
 }
 
 export async function bootstrap() {
+  if (isBootstrapped) {
+    logger.trace('Bootstrap already executed, skipping duplicate call', logLabel);
+    return;
+  }
+  isBootstrapped = true;
+
   testStateHelper.resetTestState();
 
   // Start service mock servers

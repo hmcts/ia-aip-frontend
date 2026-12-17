@@ -3146,6 +3146,10 @@ describe('update-appeal-service', () => {
       updateAppealService.mapToCCDCaseNlrDetails(appeal, caseData);
       expect(caseData).to.deep.equal({
         shouldInviteNlrToIdam: 'Yes',
+        sponsorGivenNames: 'givenNames',
+        sponsorFamilyName: 'familyName',
+        sponsorEmail: 'emailAddress',
+        sponsorMobileNumber: 'phoneNumber',
         nlrDetails: {
           givenNames: 'givenNames',
           familyName: 'familyName',
@@ -3204,6 +3208,8 @@ describe('update-appeal-service', () => {
       updateAppealService.mapToCCDCaseNlrDetails(appeal, caseData);
       expect(caseData).to.deep.equal({
         shouldInviteNlrToIdam: 'Yes',
+        sponsorEmail: 'emailAddress',
+        sponsorMobileNumber: 'phoneNumber',
         nlrDetails: {
           emailAddress: 'emailAddress',
           phoneNumber: 'phoneNumber',

@@ -1,0 +1,57 @@
+{% set pageTitleName = i18n.pages.sendMessagePermission.title %}
+{% extends "layout.njk" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+
+{% block content %}
+  {% if errorList %}
+    {{ govukErrorSummary({
+      titleText: i18n.validationErrors.errorSummary,
+      errorList: errorList
+    }) }}
+  {% endif %}
+  <h1 class="govuk-heading-l">{{ i18n.pages.sendMessagePermission.title }}</h1>
+  <h2 class="govuk-heading-m">{{ i18n.pages.sendMessagePermission.subsectionOne }}</h2>
+  <p class="govuk-body">{{ i18n.pages.sendMessagePermission.paragraphOne }}</p>
+  <h2 class="govuk-heading-m">{{ i18n.pages.sendMessagePermission.subsectionTwo }}</h2>
+  <p class="govuk-body">{{ i18n.pages.sendMessagePermission.paragraphTwo }}</p>
+  <p class="govuk-body">{{ i18n.pages.sendMessagePermission.preList }}</p>
+  <ul class='govuk-list govuk-list--bullet'>
+    {% for text in i18n.pages.sendMessagePermission.listOptions %}
+      <li>{{ text | safe }}</li>
+    {% endfor %}
+  </ul>
+  <p class="govuk-body">{{ i18n.pages.sendMessagePermission.paragraphThree | safe }}</p>
+  <p class="govuk-body">{{ i18n.pages.sendMessagePermission.helpText }}</p>
+  <ul class='govuk-list govuk-list--bullet'>
+      {% for text in i18n.pages.sendMessagePermission.helpList %}
+        <li>{{ text }}</li>
+      {% endfor %}
+    </ul>
+
+  <form action="{{ formAction }}" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h3 class="govuk-heading-s">
+      {{ i18n.pages.sendMessagePermission.statementTitle }}
+    </h3>
+
+    <p class="govuk-body">
+      {{ i18n.pages.sendMessagePermission.statementHelpText }}
+    </p>
+    {{ govukCheckboxes({
+      idPrefix: "statement",
+      name: "statement",
+      items: [
+        {
+          value: "acceptance",
+          text: i18n.pages.sendMessagePermission.statement
+        }
+      ],
+      errorMessage: {
+        text: error['statement'].text
+      } if error['statement']
+    }) }}
+    {{ continueButton() }}
+    {{ cancelButtonWithHref(paths.common.overview) }}
+  </form>
+
+{% endblock %}

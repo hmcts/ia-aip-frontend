@@ -86,6 +86,12 @@ describe('payment-utils', () => {
 
       expect(payNow).to.deep.equal(true);
     });
+    it('should return payNow = false when appeal status is appealStarted', () => {
+      req.session.appeal.appealStatus = 'appealStarted';
+      const payNow = payNowForApplicationNeeded(req as Request);
+
+      expect(payNow).to.deep.equal(false);
+    });
   });
 
   describe('payLaterForApplicationNeeded', () => {

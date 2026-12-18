@@ -19,7 +19,10 @@ export function getFee(appeal: Appeal) {
 
 export function payNowForApplicationNeeded(req: Request): boolean {
   const { appealType } = req.session.appeal.application;
-  const { paAppealTypeAipPaymentOption, paymentStatus } = req.session.appeal;
+  const { paAppealTypeAipPaymentOption, paymentStatus, appealStatus } = req.session.appeal;
+  if (appealStatus === States.APPEAL_STARTED.id) {
+    return false;
+  }
   const payNowProtection = appealType === 'protection' && paAppealTypeAipPaymentOption === 'payNow';
   const payNowEaHuEuss = EA_HU_EUSS_APPEAL_TYPES.includes(appealType);
   return (payNowProtection || payNowEaHuEuss) && paymentStatus !== 'Paid';

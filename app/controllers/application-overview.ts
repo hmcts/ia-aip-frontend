@@ -179,12 +179,14 @@ function getApplicationOverview(updateAppealService: UpdateAppealService) {
       const nextSteps = await getAppealApplicationNextStep(req);
       const appealEnded = checkAppealEnded(appealStatus);
       const hearingDetails = getHearingDetails(req);
-      let showPayLaterLink = isCitizen && (payLaterForApplicationNeeded(req) || payNowForApplicationNeeded(req)) && !isPostDecisionState(appealStatus) && !appealEnded;
+      const isAppealStarted = appealStatus === States.APPEAL_STARTED.id;
+      let showPayLaterLink = isCitizen && (payLaterForApplicationNeeded(req) || payNowForApplicationNeeded(req)) && !isPostDecisionState(appealStatus) && !appealEnded && !isAppealStarted;
       if (refundFeatureEnabled) {
         showPayLaterLink = (req.session.appeal.application.refundConfirmationApplied || payLaterForApplicationNeeded(req) || payNowForApplicationNeeded(req))
           && !isPostDecisionState(appealStatus)
           && !isRemissionApprovedOrPartiallyApproved(req.session.appeal)
-          && !appealEnded;
+          && !appealEnded
+          && !isAppealStarted;
       }
 
       const provideMoreEvidenceSection = checkEnableProvideMoreEvidenceSection(appealStatus, isCitizen);

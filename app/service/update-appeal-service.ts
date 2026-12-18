@@ -1758,13 +1758,31 @@ export default class UpdateAppealService {
       target.address = address;
     }
 
-    if (givenNames) target.givenNames = givenNames;
-    if (familyName) target.familyName = familyName;
+    if (givenNames) {
+      target.givenNames = givenNames;
+      if (isSponsorSameAsNlr) {
+        caseData.sponsorGivenNames = givenNames;
+      }
+    }
+    if (familyName) {
+      target.familyName = familyName;
+      if (isSponsorSameAsNlr) {
+        caseData.sponsorFamilyName = familyName;
+      }
+    }
     if (emailAddress) {
       target.emailAddress = emailAddress;
       caseData.shouldInviteNlrToIdam = 'Yes';
+      if (isSponsorSameAsNlr) {
+        caseData.sponsorEmail = emailAddress;
+      }
     }
-    if (phoneNumber) target.phoneNumber = phoneNumber;
+    if (phoneNumber) {
+      target.phoneNumber = phoneNumber;
+      if (isSponsorSameAsNlr) {
+        caseData.sponsorMobileNumber = phoneNumber;
+      }
+    }
     if (idamId) target.idamId = idamId;
     return caseData;
   }

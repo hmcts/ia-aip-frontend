@@ -134,7 +134,7 @@ describe('View messages controller', () => {
       query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
       expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSURE_REQUEST);
       queries = [query, queryFour, queryThree];
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.RESPONDED);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.TRIBUNAL_RESPONDED);
     });
 
     it('should return correct values if closed', () => {

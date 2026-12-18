@@ -26,7 +26,7 @@ function getChildMessage(queries: QmQuery[], query: QmQuery) {
 export enum MessageStatus {
   CLOSED = 'Closed',
   AWAITING_RESPONSE = 'Awaiting response',
-  RESPONDED = 'Responded',
+  TRIBUNAL_RESPONDED = 'Tribunal has responded',
   CLOSURE_REQUEST = 'Awaiting response to closure request'
 }
 
@@ -38,7 +38,7 @@ function getStatus(queries: QmQuery[], parentQuery: QmQuery): MessageStatus {
   }
   const index = messageThread.findIndex(q => q === childQuery);
   if (index % 2 == 0) {
-    return MessageStatus.RESPONDED;
+    return MessageStatus.TRIBUNAL_RESPONDED;
   } else {
     return childQuery?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix)
       ? MessageStatus.CLOSURE_REQUEST : MessageStatus.AWAITING_RESPONSE;

@@ -14,7 +14,7 @@ Feature: Query management
     And I should see the queries table with 5 queries
     And I should see row 1 with values "Some unresponded message subject", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
     And I should see row 2 with values "Query that has been closed", "You", "11 November 2026", "The Tribunal", "11 November 2026", "Closed"
-    And I should see row 3 with values "Query from old representative that has been responded to", "Previous representative", "11 November 2026", "The Tribunal", "11 November 2026", "Responded"
+    And I should see row 3 with values "Query from old representative that has been responded to", "Previous representative", "11 November 2026", "The Tribunal", "11 November 2026", "Tribunal has responded"
     And I should see row 4 with values "Query that has been followed up", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
     And I should see row 5 with values "Query that has been requested to close", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response to closure request"
     And I check page accessibility

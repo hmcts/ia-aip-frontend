@@ -102,7 +102,7 @@ function getDeleteDraftAppeal(updateAppealService: UpdateAppealService) {
       req.session?.casesList.find(appeal => appeal.id == req?.params?.id);
     if (appealToDelete) {
       if (appealToDelete.state !== States.APPEAL_STARTED.id) {
-        return res.redirect(`${paths.common.casesList}?errorCode=${ErrorCode.deleteNonDraftError}&caseId=${req?.params?.id}`);
+        return res.redirect(`${paths.common.casesList}?errorCode=${ErrorCode.deleteNonDraftError}&caseId=${appealToDelete.id}`);
       }
       try {
         await updateAppealService.deleteDraftAppeal(req);
@@ -113,7 +113,17 @@ function getDeleteDraftAppeal(updateAppealService: UpdateAppealService) {
     } else {
       logger.exception(`Could not find appeal to delete with id ${req?.params?.id} in user casesList: ${JSON.stringify(req.session.casesList)}`, logLabel);
     }
-    return res.redirect(`${paths.common.casesList}?errorCode=${ErrorCode.deleteDraftError}&caseId=${req?.params?.id}`);
+    let caseId: string = appealToDelete?.id;
+    if (!caseId && /^\d+$/.test(req?.params?.id)){
+      caseId = req.params.id;
+    }
+    let redirectUrl: string = `${paths.common.casesList}?errorCode=${ErrorCode.deleteDraftError}`;
+    if (caseId) {
+      redirectUrl += `&caseId=${caseId}`;
+    } else {
+      redirectUrl+= '&caseId=undefined';
+    }
+    return res.redirect(redirectUrl);
   };
 }
 

@@ -313,3 +313,16 @@ export function handleNlrStatementValidation(req: Request, res: Response, render
   };
   return true;
 }
+
+export function getValidQuestionNr(req: Request): number | null {
+  const rawId: string = req.params.id;
+  if (!/^\d+$/.test(rawId)) {
+    return null;
+  }
+  const checkedQuestionNr: number = Number(rawId);
+  const questionList = req.session.appeal.draftClarifyingQuestionsAnswers || [];
+  if (checkedQuestionNr < 1 || checkedQuestionNr > questionList.length) {
+    return null;
+  }
+  return checkedQuestionNr;
+}

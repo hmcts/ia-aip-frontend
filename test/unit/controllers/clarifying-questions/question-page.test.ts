@@ -189,11 +189,33 @@ describe('Question-page controller', () => {
     });
 
     it('should call next with error', async () => {
+      req.params.id = '1';
       const error = new Error('an error');
       res.render = renderStub.throws(error);
 
       await postClarifyingQuestionPage(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
       expect(next.calledOnceWith(error)).to.equal(true);
+    });
+
+    ['0', '3', 'abc', '2abc', '1/../../../cases-list', undefined].forEach((invalidId) => {
+      it(`should redirect to questions list without saving when id is ${invalidId}`, async () => {
+        req.body.answer = dummyAnswer;
+        req.params.id = invalidId;
+        await postClarifyingQuestionPage(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
+
+        expect(submitRefactoredStub.called).to.equal(false);
+        expect(renderStub.called).to.equal(false);
+        expect(redirectStub.calledOnceWith(paths.awaitingClarifyingQuestionsAnswers.questionsList)).to.equal(true);
+      });
+    });
+
+    it('should call next with error when there is no appeal in session', async () => {
+      req.params.id = '1';
+      req.session.appeal = undefined;
+      await postClarifyingQuestionPage(updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
+
+      expect(next.calledOnce).to.equal(true);
+      expect(redirectStub.called).to.equal(false);
     });
   });
 });

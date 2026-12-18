@@ -15,6 +15,14 @@ import { getHearingStartDate } from '../common';
 const formActionUrl = paths.submitHearingRequirements.hearingDatesToAvoidEnterDate;
 const previousPage = { attributes: { onclick: 'history.go(-1); return false;' } };
 
+function getValidDateIndex(rawId: string, dates: CmaDateToAvoid[]): number | null {
+  if (!/^\d+$/.test(rawId)) {
+    return null;
+  }
+  const index: number = Number(rawId);
+  return index < dates.length ? index : null;
+}
+
 function handlePostEnterADatePage(formAction: string, onSuccess: Function, req: Request, res: Response) {
   if (!shouldValidateWhenSaveForLater(req.body, 'day', 'month', 'year')) {
     return getConditionalRedirectUrl(req, res, paths.common.overview + '?saved');
@@ -65,27 +73,27 @@ function handlePostEnterADatePage(formAction: string, onSuccess: Function, req: 
 
 function getEnterADatePageWithId(req: Request, res: Response, next: NextFunction) {
   try {
-    const dateId = req.params.id;
-    const formActionWithId = `${formActionUrl}/${dateId}`;
-
-    const { datesToAvoid } = req.session.appeal.hearingRequirements;
-    if (datesToAvoid && datesToAvoid.dates) {
-      const dateToEdit = datesToAvoid.dates[dateId].date;
-      const startDate = getHearingStartDate(req.session.appeal.directions);
-      const availableHearingDates = {
-        from: moment(startDate).format(dayMonthYearFormat),
-        to: moment(startDate).add(6, 'week').format(dayMonthYearFormat)
-      };
-
-      return res.render('hearing-requirements/dates-to-avoid/enter-a-date.njk', {
-        formAction: formActionWithId,
-        date: dateToEdit,
-        availableHearingDates,
-        previousPage: previousPage,
-        saveAndContinueOnly: true,
-        hasNonLegalRep: hasActiveNlr(req.session.appeal)
-      });
+    const dates: CmaDateToAvoid[] = req.session.appeal.hearingRequirements?.datesToAvoid?.dates || [];
+    const dateIndex = getValidDateIndex(req.params.id, dates);
+    if (dateIndex === null) {
+      return res.redirect(paths.submitHearingRequirements.taskList);
     }
+    const formActionWithId = `${formActionUrl}/${dateIndex}`;
+    const dateToEdit = dates[dateIndex].date;
+    const startDate = getHearingStartDate(req.session.appeal.directions);
+    const availableHearingDates = {
+      from: moment(startDate).format(dayMonthYearFormat),
+      to: moment(startDate).add(6, 'week').format(dayMonthYearFormat)
+    };
+
+    return res.render('hearing-requirements/dates-to-avoid/enter-a-date.njk', {
+      formAction: formActionWithId,
+      date: dateToEdit,
+      availableHearingDates,
+      previousPage: previousPage,
+      saveAndContinueOnly: true,
+      hasNonLegalRep: hasActiveNlr(req.session.appeal)
+    });
   } catch (e) {
     next(e);
   }
@@ -161,21 +169,22 @@ function postEnterADatePage(updateAppealService: UpdateAppealService) {
 function postEnterADatePageWithId(updateAppealService: UpdateAppealService) {
   return async function (req: Request, res: Response, next: NextFunction) {
     try {
-      const dateId = req.params.id;
-      const formActionWithId = `${formActionUrl}/${dateId}`;
+      const dates: CmaDateToAvoid[] = req.session.appeal.hearingRequirements?.datesToAvoid?.dates || [];
+      const dateIndex = getValidDateIndex(req.params.id, dates);
+      if (dateIndex === null) {
+        return res.redirect(paths.submitHearingRequirements.taskList);
+      }
+      const formActionWithId = `${formActionUrl}/${dateIndex}`;
 
       const onSuccess = async () => {
-        const { datesToAvoid } = req.session.appeal.hearingRequirements;
-        if (datesToAvoid && datesToAvoid.dates) {
-          datesToAvoid.dates[dateId].date = {
-            day: req.body.day,
-            month: req.body.month,
-            year: req.body.year
-          };
-        }
+        dates[dateIndex].date = {
+          day: req.body.day,
+          month: req.body.month,
+          year: req.body.year
+        };
 
         await updateAppealService.submitEvent(Events.EDIT_AIP_HEARING_REQUIREMENTS, req);
-        return getConditionalRedirectUrl(req, res, getNextPage(req.body, `${paths.submitHearingRequirements.hearingDateToAvoidReasons}/${dateId}`));
+        return getConditionalRedirectUrl(req, res, getNextPage(req.body, `${paths.submitHearingRequirements.hearingDateToAvoidReasons}/${dateIndex}`));
       };
 
       return handlePostEnterADatePage(formActionWithId, onSuccess, req, res);

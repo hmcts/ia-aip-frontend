@@ -177,6 +177,21 @@ describe('Question-page controller', () => {
 
       expect(next.calledWith(error)).to.equal(true);
     });
+
+    ['0', '2', 'abc', '1abc', '1/../../../cases-list', undefined].forEach((invalidId) => {
+      it(`should redirect to questions list without uploading when id is ${invalidId}`, async () => {
+        req.params.id = invalidId;
+        req.file = file as Express.Multer.File;
+        const uploadFileStub = sandbox.stub();
+        documentManagementService.uploadFile = uploadFileStub;
+        await postSupportingEvidenceUpload(documentManagementService as DocumentManagementService, updateAppealService as UpdateAppealService)(req as Request, res as Response, next);
+
+        expect(uploadFileStub.called).to.equal(false);
+        expect(submitRefactoredStub.called).to.equal(false);
+        expect(renderStub.called).to.equal(false);
+        expect(redirectStub.calledOnceWith(paths.awaitingClarifyingQuestionsAnswers.questionsList)).to.equal(true);
+      });
+    });
   });
 
   describe('getSupportingEvidenceDelete', () => {

@@ -388,6 +388,19 @@ describe('Cases List Controller', () => {
       expect(res.redirect).to.have.been.calledWith(`${paths.common.casesList}?errorCode=${ErrorCode.deleteDraftError}&caseId=2468`);
     });
 
+    it('should redirect with error if case ID contains non digit characters', async () => {
+      req.session.casesList = [
+        appealStartedCase,
+      ];
+      const updateAppealService={
+        deleteDraftAppeal: sandbox.stub().resolves()
+      } as Partial<UpdateAppealService>;
+      req.params = {id: 'abcd'};
+      await getDeleteDraftAppeal(updateAppealService as UpdateAppealService) (req as Request, res as Response, next);
+      expect(updateAppealService.deleteDraftAppeal).to.not.have.been.called;
+      expect(res.redirect).to.be.calledWith(`${paths.common.casesList}?errorCode=${ErrorCode.deleteDraftError}&caseId=undefined`);
+    });
+
     it('should redirect to casesList with error if req.params.id in caseList and not draft', async () => {
       req.session.casesList = [
         appealSubmittedCase

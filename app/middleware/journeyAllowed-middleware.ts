@@ -21,6 +21,10 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
   const nonLegalRepPaths = pathGetter({ ...paths.nonLegalRep }, req);
   const startRepresentingYourselfPaths = pathGetter({ ...paths.startRepresentingYourself }, req);
   const ftpaPaths = pathGetter({ ...paths.ftpa }, req);
+  const qmPaths = pathGetter({ ...paths.queryManagement }, req);
+  const sendMessagePaths = pathGetter({ ...paths.qmSendMessage }, req);
+  const followUpMessagePaths = pathGetter({ ...paths.qmFollowUpMessage }, req);
+  const closeMessagePaths = pathGetter({ ...paths.qmCloseMessage }, req);
 
   let allowedPaths: string[];
   if (req.session.isNonLegalRep) {
@@ -89,7 +93,11 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
       ...makeApplicationPaths,
       ...nonLegalRepPaths,
       ...startRepresentingYourselfPaths,
-      ...ftpaPaths
+      ...ftpaPaths,
+      ...qmPaths,
+      ...sendMessagePaths,
+      ...followUpMessagePaths,
+      ...closeMessagePaths
     ];
   }
   const allowed: boolean = allowedPaths.includes(currentPath) ||

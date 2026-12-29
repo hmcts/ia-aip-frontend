@@ -85,7 +85,7 @@ const paths = {
     taskList: '/hearing-needs',
     witnesses: '/hearing-witnesses',
     accessNeeds: '/hearing-access-needs',
-    
+
     nlrAttending: '/hearing-non-legal-rep',
     nlrAttendingOutsideUk: '/hearing-non-legal-rep-outside-uk',
     nlrNeeds: '/hearing-non-legal-rep-needs',
@@ -335,7 +335,37 @@ const paths = {
     cookies: '/cookie-policy',
     termsAndConditions: '/terms-and-conditions',
     privacyPolicy: '/privacy-policy',
-    accessibility: '/accessibility-statement'
+    accessibility: '/accessibility-statement',
+  },
+  queryManagement: {
+    messageList: '/message-list',
+    commonQueries: '/message-list/view-common-query',
+    viewMessages: '/view-messages',
+    viewMessage: '/view-message/:id',
+  },
+  qmSendMessage: {
+    permission: '/send-message-permission',
+    message: '/send-message',
+    upload: '/send-message/upload',
+    delete: '/send-message/delete',
+    cya: '/send-message/confirm',
+    confirmation: '/send-message/confirmation',
+  },
+  qmFollowUpMessage: {
+    permission: '/follow-up-message-permission/:id',
+    message: '/follow-up-message/:id',
+    upload: '/follow-up-message/upload/:id',
+    delete: '/follow-up-message/delete/:id',
+    cya: '/follow-up-message/confirm/:id',
+    confirmation: '/follow-up-message/confirmation/:id',
+  },
+  qmCloseMessage: {
+    permission: '/close-message-permission/:id',
+    message: '/close-message/:id',
+    upload: '/close-message/upload/:id',
+    delete: '/close-message/delete/:id',
+    cya: '/close-message/confirm/:id',
+    confirmation: '/close-message/confirmation/:id',
   },
   nonLegalRep: {
     // Non Legal Rep endpoints

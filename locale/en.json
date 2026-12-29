@@ -3706,6 +3706,9 @@
     "followUpMessage": {
       "title": "Follow-up message"
     },
+    "respondMessage": {
+      "title": "Respond to message"
+    },
     "viewMessages": {
       "title": "View messages",
       "legalRepTitle": "Previous legal rep messages",
@@ -3722,8 +3725,11 @@
       "title": "View message",
       "card": {
         "parentHeading": "Your original message",
+        "outgoingCommHeading": "Tribunal message",
         "responseHeading": "Tribunal response",
         "followUpHeading": "Your follow-up message",
+        "outgoingCommResponseHeading": "Your response",
+        "outgoingCommFollowUpHeading": "Tribunal follow-up message",
         "closureRequestHeading": "Your closure request",
         "defaultChildHeading": "Message",
         "subject": "Message subject",
@@ -3739,12 +3745,22 @@
         "heading": "The Tribunal are reviewing the message",
         "text": "Our team will read the message and try to respond by {{ responseByDate }}. It may take longer than this."
       },
+      "awaitingTribunalResponse": {
+        "heading": "The Tribunal are reviewing the response",
+        "text": "Our team will read the response and will follow up if deemed necessary."
+      },
       "responded": {
         "heading": "Send a follow-up message",
         "text": "Only send follow-up messages related to the original message.",
         "text2": "Sending follow-up messages that are not related will delay the court's response."
       },
+      "outgoingComms": {
+        "heading": "Send a response",
+        "text": "Only send responses related to the original message.",
+        "text2": "If no response is needed, please send a closure request explaining why no response is required."
+      },
       "followUpButton": "Send a follow-up message",
+      "respondButton": "Send a response",
       "closeMessageButton": "Request to close this message",
       "closed": "This message has been closed by the Tribunal on {{ closedMessageDate }}"
     },

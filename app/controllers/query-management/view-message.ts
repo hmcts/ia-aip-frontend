@@ -27,36 +27,49 @@ export enum MessageStatus {
   CLOSED = 'Closed',
   AWAITING_RESPONSE = 'Awaiting response',
   TRIBUNAL_RESPONDED = 'Tribunal has responded',
-  CLOSURE_REQUEST = 'Awaiting response to closure request'
+  CLOSURE_REQUEST = 'Awaiting response to closure request',
+  AWAITING_CITIZEN_RESPONSE = 'Awaiting your response',
+  CITIZEN_RESPONDED = 'You have responded'
 }
 
-function getStatus(queries: QmQuery[], parentQuery: QmQuery): MessageStatus {
+function getStatus(queries: QmQuery[], parentQuery: QmQuery, isOutgoingComms: boolean): MessageStatus {
   const childQuery = getChildMessage(queries, parentQuery);
   const messageThread = getChildrenMessages(queries, parentQuery);
   if (childQuery?.isClosed == 'Yes') {
     return MessageStatus.CLOSED;
   }
-  const index = messageThread.findIndex(q => q === childQuery);
-  if (index % 2 == 0) {
+  const indexEven = messageThread.findIndex(q => q === childQuery) % 2 == 0;
+  const isClosureRequest: boolean = childQuery?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix);
+  if (indexEven && isOutgoingComms) {
+    return isClosureRequest ? MessageStatus.CLOSURE_REQUEST : MessageStatus.CITIZEN_RESPONDED;
+  } else if (indexEven && !isOutgoingComms) {
     return MessageStatus.TRIBUNAL_RESPONDED;
+  } else if (!indexEven && isOutgoingComms) {
+    return MessageStatus.AWAITING_CITIZEN_RESPONSE;
   } else {
-    return childQuery?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix)
-      ? MessageStatus.CLOSURE_REQUEST : MessageStatus.AWAITING_RESPONSE;
+    return isClosureRequest ? MessageStatus.CLOSURE_REQUEST : MessageStatus.AWAITING_RESPONSE;
   }
 }
 
-function getMessageHeading(query: QmQuery): string {
-  if (query.isHmctsStaff === 'Yes') {
-    return i18n.pages.viewMessage.card.responseHeading;
+function getMessageHeading(query: QmQuery, isOutgoingComms: boolean): string {
+  const isStaff: boolean = query.isHmctsStaff === 'Yes';
+  const isClosureRequest: boolean = query?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix);
+  if (!isStaff && isClosureRequest) {
+    return i18n.pages.viewMessage.card.closureRequestHeading;
+  }
+  if (isOutgoingComms) {
+    return isStaff ? i18n.pages.viewMessage.card.outgoingCommFollowUpHeading
+      : i18n.pages.viewMessage.card.outgoingCommResponseHeading;
   } else {
-    return query?.body?.startsWith(i18n.pages.closeMessage.messageDetailsPrefix)
-      ? i18n.pages.viewMessage.card.closureRequestHeading : i18n.pages.viewMessage.card.followUpHeading;
+    return isStaff ? i18n.pages.viewMessage.card.responseHeading
+      : i18n.pages.viewMessage.card.followUpHeading;
   }
 }
 
-function convertQueriesToTableValues(queries: QmQuery[], idamId: string) {
+function convertQueriesToTableValues(queries: QmQuery[], idamId: string, isOutgoingComms: boolean) {
   return queries
     .filter(qmQuery => !qmQuery.parentId)
+    .filter(parentQuery => (parentQuery.isHmctsStaff === 'Yes') === isOutgoingComms)
     .map(parentQuery => {
         const childQuery = getChildMessage(queries, parentQuery);
         return {
@@ -66,7 +79,7 @@ function convertQueriesToTableValues(queries: QmQuery[], idamId: string) {
           createdOn: formatDate(parentQuery.createdOn, true),
           updatedBy: getNameFromId(childQuery, idamId),
           updatedOn: formatDate(childQuery.createdOn, true),
-          status: getStatus(queries, parentQuery)
+          status: getStatus(queries, parentQuery, isOutgoingComms)
         };
       }
     );
@@ -74,19 +87,21 @@ function convertQueriesToTableValues(queries: QmQuery[], idamId: string) {
 
 function getViewMessagesPage(req: Request, res: Response, next: NextFunction) {
   const idamId: string = req.idam?.userDetails?.uid || '';
-  const citizenQmQueries = req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages ? [...req.session.appeal.qmLegalRepresentativeQueries.caseMessages] : [];
-  const citizenMessages: TableQmMessage[] = convertQueriesToTableValues(citizenQmQueries, idamId);
+  const citizenQmQueries = (req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages ? [...req.session.appeal.qmLegalRepresentativeQueries.caseMessages] : []);
+  const citizenMessages: TableQmMessage[] = convertQueriesToTableValues(citizenQmQueries, idamId, false);
+  const outgoingComms: TableQmMessage[] = convertQueriesToTableValues(citizenQmQueries, idamId, true);
   try {
     return res.render('query-management/view-messages.njk', {
       previousPage: paths.common.overview,
-      citizenQueries: citizenMessages
+      citizenQueries: citizenMessages,
+      outgoingComms: outgoingComms
     });
   } catch (e) {
     next(e);
   }
 }
 
-function formatQueryForView(query: QmQuery, idamId: string) {
+function formatQueryForView(query: QmQuery, idamId: string, isOutgoingComms: boolean) {
   const newQuery: QmQuery = { ...query };
   if (query.hearingDate) {
     newQuery.hearingDate = formatDate(newQuery.hearingDate, true);
@@ -97,7 +112,7 @@ function formatQueryForView(query: QmQuery, idamId: string) {
   if (query.createdBy) {
     newQuery.name = getNameFromId(newQuery, idamId);
   }
-  newQuery.messageHeading = getMessageHeading(query);
+  newQuery.messageHeading = getMessageHeading(query, isOutgoingComms);
   return newQuery;
 }
 
@@ -112,14 +127,15 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
       return res.redirect(paths.queryManagement.viewMessages);
     }
     const childrenQueries: QmQuery[] = getChildrenMessages(queries, parentQuery);
+    const isOutgoingComms: boolean = parentQuery?.isHmctsStaff === 'Yes' || false;
 
-    const parentQueryFormatted: QmQuery = formatQueryForView(parentQuery, idamId);
-    const childrenQueriesFormatted: QmQuery[] = childrenQueries.map(q => formatQueryForView(q, idamId));
+    const parentQueryFormatted: QmQuery = formatQueryForView(parentQuery, idamId, isOutgoingComms);
+    const childrenQueriesFormatted: QmQuery[] = childrenQueries.map(q => formatQueryForView(q, idamId, isOutgoingComms));
 
     const latestChildQueryFormatted = childrenQueriesFormatted.length > 0
       ? childrenQueriesFormatted.at(-1) : parentQueryFormatted;
 
-    const latestChildStatus = getStatus(childrenQueries, parentQuery);
+    const latestChildStatus = getStatus(childrenQueries, parentQuery, isOutgoingComms);
 
     const renderObj = {
       previousPage: paths.queryManagement.viewMessages,
@@ -127,7 +143,8 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
       childrenQueries: childrenQueriesFormatted,
       latestChildStatus: latestChildStatus,
       followUpPath: getMessagePath(paths.qmFollowUpMessage.permission, parentQuery.id),
-      closeMessagePath: getMessagePath(paths.qmCloseMessage.permission, parentQuery.id)
+      closeMessagePath: getMessagePath(paths.qmCloseMessage.permission, parentQuery.id),
+      respondPath: getMessagePath(paths.qmRespondMessage.permission, parentQuery.id)
     };
     if (latestChildStatus === MessageStatus.CLOSED) {
       renderObj['closedMessageDate'] = latestChildQueryFormatted.createdOn;
@@ -153,6 +170,7 @@ export {
   getChildMessage,
   getChildrenMessages,
   getStatus,
+  getMessageHeading,
   convertQueriesToTableValues,
   getViewMessagesPage,
   formatQueryForView,

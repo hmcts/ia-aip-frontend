@@ -194,6 +194,7 @@ import { setupUpdateNlrDetailsControllers } from './controllers/non-legal-repres
 import { setupOutOfCountryFeatureToggleController } from './controllers/out-of-country/ooc-feature-toggle';
 import { setupCloseMessageController } from './controllers/query-management/close-message';
 import { setupFollowUpMessageController } from './controllers/query-management/follow-up-message';
+import { setupRespondMessageController } from './controllers/query-management/respond-message';
 import { setupMessageListController } from './controllers/query-management/send-message';
 import { setupViewMessageController } from './controllers/query-management/view-message';
 import {
@@ -376,6 +377,7 @@ const deportationOrderController = setupDeportationOrderController(middleware, u
 const messageListController = setupMessageListController(middleware, updateAppealService, documentManagementService);
 const followUpQueryController = setupFollowUpMessageController(middleware, updateAppealService, documentManagementService);
 const closeMessageController = setupCloseMessageController(middleware, updateAppealService, documentManagementService);
+const respondMessageController = setupRespondMessageController(middleware, updateAppealService, documentManagementService);
 const viewMessageController = setupViewMessageController(middleware);
 
 // not protected by idam
@@ -514,6 +516,7 @@ router.use(deportationOrderController);
 router.use(messageListController);
 router.use(followUpQueryController);
 router.use(closeMessageController);
+router.use(respondMessageController);
 router.use(viewMessageController);
 
 export { router };

@@ -79,7 +79,7 @@ function getNameFromId(query: QmQuery, idamId: string) {
   }
 }
 
-type MessageType = 'close' | 'followUp';
+type MessageType = 'close' | 'followUp' | 'respond';
 
 function getPathFromType(type: MessageType) {
   switch (type) {
@@ -87,6 +87,8 @@ function getPathFromType(type: MessageType) {
       return paths.qmCloseMessage;
     case 'followUp':
       return paths.qmFollowUpMessage;
+    case 'respond':
+      return paths.qmRespondMessage;
     default:
       throw new Error(`Message Type ${type} not supported.`);
   }
@@ -135,6 +137,8 @@ function getMessagePageContentFromType(type: MessageType) {
       return i18n.pages.closeMessage;
     case 'followUp':
       return i18n.pages.followUpMessage;
+    case 'respond':
+      return i18n.pages.respondMessage;
     default:
       throw new Error(`Message Type ${type} not supported.`);
   }

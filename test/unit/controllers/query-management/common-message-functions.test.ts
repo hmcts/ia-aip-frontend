@@ -528,6 +528,65 @@ describe('Common query functions', () => {
         expect(next.calledOnceWith(error)).to.equal(true);
       });
     });
+
+    describe('respond message', async () => {
+      it('getMessagePage renders with empty fields and no errors', async () => {
+        await getMessagePage('respond')(req as Request, res as Response, next);
+
+        expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
+          {
+            previousPage: '/respond-message-permission/1234',
+            title: i18n.pages.respondMessage.title,
+            hasSubject: false,
+            details: undefined,
+            evidenceUploadAction: '/respond-message/upload/1234',
+            evidences: [],
+            evidenceCTA: '/respond-message/delete/1234',
+            shouldAskAboutHearing: false,
+            formAction: '/respond-message/1234',
+            errors: undefined,
+            errorList: undefined
+          });
+      });
+
+      it('getMessagePage renders with non-empty fields and errors', async () => {
+        req.query['errorCode'] = 'someErrorCode';
+        req.session.appeal.messageSubject = 'someSubject';
+        req.session.appeal.messageDetails = 'someDetails';
+        const fileOne = makeFileMock('one');
+        const fileTwo = makeFileMock('two');
+        req.session.appeal.messageDocs = [fileOne, fileTwo];
+        req.session.appeal.hearingDate = { day: '1', month: '2', year: '1999' };
+        req.session.appeal.isHearingRelated = 'Yes';
+
+        await getMessagePage('respond')(req as Request, res as Response, next);
+
+        const error = buildExpectedError('file-upload', i18n.validationErrors.fileUpload.noFileSelected);
+        expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
+          {
+            previousPage: '/respond-message-permission/1234',
+            title: i18n.pages.respondMessage.title,
+            hasSubject: false,
+            details: 'someDetails',
+            evidenceUploadAction: '/respond-message/upload/1234',
+            evidences: [fileOne, fileTwo],
+            evidenceCTA: '/respond-message/delete/1234',
+            shouldAskAboutHearing: false,
+            formAction: '/respond-message/1234',
+            errors: { 'file-upload': error },
+            errorList: [error]
+          });
+      });
+
+      it('catches error if thrown', async () => {
+        const error = new Error('the error');
+        renderStub.throws(error);
+
+        await getMessagePage('respond')(req as Request, res as Response, next);
+
+        expect(next.calledOnceWith(error)).to.equal(true);
+      });
+    });
   });
 
   describe('postMessagePage', async () => {
@@ -573,6 +632,7 @@ describe('Common query functions', () => {
         expect(next.calledOnceWith(error)).to.equal(true);
       });
     });
+
     describe('followUp message', async () => {
       it('postMessagePage renders with error if base validation fails with empty fields', async () => {
         await postMessagePage('followUp')(req as Request, res as Response, next);
@@ -609,6 +669,47 @@ describe('Common query functions', () => {
         renderStub.throws(error);
 
         await postMessagePage('followUp')(req as Request, res as Response, next);
+
+        expect(next.calledOnceWith(error)).to.equal(true);
+      });
+    });
+
+    describe('respond message', async () => {
+      it('postMessagePage renders with error if base validation fails with empty fields', async () => {
+        await postMessagePage('respond')(req as Request, res as Response, next);
+        const detailsError = buildExpectedRequiredError('messageDetails');
+        expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
+          {
+            previousPage: '/respond-message-permission/1234',
+            title: i18n.pages.respondMessage.title,
+            hasSubject: false,
+            details: undefined,
+            evidenceUploadAction: '/respond-message/upload/1234',
+            evidences: [],
+            evidenceCTA: '/respond-message/delete/1234',
+            shouldAskAboutHearing: false,
+            formAction: '/respond-message/1234',
+            errors: { messageDetails: detailsError },
+            errorList: [detailsError]
+          });
+      });
+
+      it('postMessagePage redirects to cya if all valid', async () => {
+        req.body[i18n.pages.sendMessage.subjectId] = 'someSubject';
+        req.body[i18n.pages.sendMessage.messageId] = 'someDetails';
+        req.session.appeal.messageDocs = [makeFileMock('')];
+
+        await postMessagePage('respond')(req as Request, res as Response, next);
+
+        expect(renderStub).to.not.be.called;
+        expect(redirectStub).to.be.calledOnceWith('/respond-message/confirm/1234');
+      });
+
+      it('catches error if thrown', async () => {
+        const error = new Error('the error');
+        renderStub.throws(error);
+
+        await postMessagePage('respond')(req as Request, res as Response, next);
 
         expect(next.calledOnceWith(error)).to.equal(true);
       });
@@ -765,9 +866,6 @@ describe('Common query functions', () => {
         ]
       };
 
-      const [template, actualViewModel] = submitStub.firstCall.args;
-
-      expect(actualViewModel).to.deep.eq(expectedAppeal);
       expect(submitStub).to.have.been.calledOnceWithExactly(Events.RAISE_QUERY, expectedAppeal, 'idamUID', 'atoken');
 
       expect(res.redirect).to.have.been.calledOnceWithExactly(
@@ -829,6 +927,75 @@ describe('Common query functions', () => {
       expect(next).not.to.have.been.called;
     });
 
+    it('postMessageCya with no messageDocs and no queries redirects respond message', async () => {
+      req.session.appeal.messageSubject = 'someSubject';
+      req.session.appeal.messageDetails = 'someDetails';
+      req.session.appeal.application = {
+        personalDetails: {
+          givenNames: 'firstName',
+          familyName: 'surname',
+          dob: {} as AppealDate
+        }
+      } as AppealApplication;
+      const testFile = {
+        fileId: 'aFileId',
+        name: 'fileName',
+        dateUploaded: 'dateUploaded',
+        description: 'description'
+      };
+      uploadStub.resolves([testFile]);
+
+      req.session.appeal.qmLegalRepresentativeQueries = {
+        roleOnCase: '',
+        caseMessages: [
+          {
+            'attachments': [testFile],
+            'body': 'someFirstDetails',
+            'createdBy': 'idamUID',
+            'createdOn': '2025-06-16T00:00:00.000Z',
+            'id': '1234',
+            'name': 'first second'
+          } as QmQuery
+        ]
+      };
+      const expectedAppeal = req.session.appeal;
+
+      const postMessageCyaProxy = proxyquire('../../../../app/controllers/query-management/common-message-functions', { 'node:crypto': { randomUUID: () => '1234123412341234' } }).postMessageCya;
+      await postMessageCyaProxy('respond', updateAppealService as UpdateAppealService, documentManagementService as DocumentManagementService)(req as Request, res as Response, next);
+
+      expectedAppeal.qmLegalRepresentativeQueries = {
+        roleOnCase: '',
+        caseMessages: [
+          {
+            'attachments': [testFile],
+            'body': 'someFirstDetails',
+            'createdBy': 'idamUID',
+            'createdOn': '2025-06-16T00:00:00.000Z',
+            'id': '1234',
+            'name': 'first second'
+          } as QmQuery,
+          {
+            'body': 'someDetails',
+            'createdBy': 'idamUID',
+            'createdOn': '2025-06-16T00:00:00.000Z',
+            'id': '1234123412341234',
+            'name': 'firstName surname',
+            'parentId': '1234'
+          } as QmQuery
+        ]
+      };
+
+      expect(submitStub).to.have.been.calledOnceWithExactly(Events.RAISE_QUERY, expectedAppeal, 'idamUID', 'atoken');
+
+      expect(res.redirect).to.have.been.calledOnceWithExactly(
+        '/respond-message/confirmation/1234'
+      );
+      expect(req.session.appeal.messageSubject).to.be.undefined;
+      expect(req.session.appeal.messageDetails).to.be.undefined;
+      expect(req.session.appeal.messageDocs).to.be.undefined;
+      expect(next).not.to.have.been.called;
+    });
+
     it('catches error if thrown', async () => {
       req.session.appeal.messageSubject = 'someSubject';
       req.session.appeal.messageDetails = 'someDetails';
@@ -873,6 +1040,10 @@ describe('Common query functions', () => {
       expect(getPathFromType('followUp')).to.equal(paths.qmFollowUpMessage);
     });
 
+    it('respond returns correct path', () => {
+      expect(getPathFromType('respond')).to.equal(paths.qmRespondMessage);
+    });
+
     it('invalid throws', () => {
       expect(() => getPathFromType('someInvalidType' as MessageType)).to
         .throw(Error, 'Message Type someInvalidType not supported.');
@@ -885,6 +1056,10 @@ describe('Common query functions', () => {
 
       it('followUp returns correct path', () => {
         expect(getMessagePageContentFromType('followUp')).to.equal(i18n.pages.followUpMessage);
+      });
+
+      it('respond returns correct path', () => {
+        expect(getMessagePageContentFromType('respond')).to.equal(i18n.pages.respondMessage);
       });
 
       it('invalid throws', () => {

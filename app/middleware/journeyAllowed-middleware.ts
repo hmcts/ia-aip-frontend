@@ -25,6 +25,7 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
   const sendMessagePaths = pathGetter({ ...paths.qmSendMessage }, req);
   const followUpMessagePaths = pathGetter({ ...paths.qmFollowUpMessage }, req);
   const closeMessagePaths = pathGetter({ ...paths.qmCloseMessage }, req);
+  const respondMessagePaths = pathGetter({ ...paths.qmRespondMessage }, req);
 
   let allowedPaths: string[];
   if (req.session.isNonLegalRep) {
@@ -97,7 +98,8 @@ const isJourneyAllowedMiddleware = (req: Request, res: Response, next: NextFunct
       ...qmPaths,
       ...sendMessagePaths,
       ...followUpMessagePaths,
-      ...closeMessagePaths
+      ...closeMessagePaths,
+      ...respondMessagePaths
     ];
   }
   const allowed: boolean = allowedPaths.includes(currentPath) ||

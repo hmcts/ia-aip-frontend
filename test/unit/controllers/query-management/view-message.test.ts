@@ -9,7 +9,7 @@ import {
   getStatus,
   getViewMessagesPage,
   getViewMessagePage,
-  setupViewMessageController, MessageStatus
+  setupViewMessageController, MessageStatus, getMessageHeading
 } from '../../../../app/controllers/query-management/view-message';
 import { paths } from '../../../../app/paths';
 import i18n from '../../../../locale/en.json';
@@ -123,18 +123,18 @@ describe('View messages controller', () => {
     });
   });
 
-  describe('getStatus', () => {
+  describe('getStatus non outgoing comms', () => {
     it('should return correct values if not closed', () => {
       const query = { id: 'childOne', parentId: 'parent', createdOn: '2026-01-04' };
       const queryTwo = { id: 'childTwo', parentId: 'parent', createdOn: '2026-01-03' };
       const queryThree = { id: 'parentTwo', createdOn: '2026-01-02' };
       const queryFour = { id: 'parent', createdOn: '2026-01-01' };
       let queries = [query, queryTwo, queryFour, queryThree];
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.AWAITING_RESPONSE);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, false)).to.equal(MessageStatus.AWAITING_RESPONSE);
       query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSURE_REQUEST);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, false)).to.equal(MessageStatus.CLOSURE_REQUEST);
       queries = [query, queryFour, queryThree];
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.TRIBUNAL_RESPONDED);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, false)).to.equal(MessageStatus.TRIBUNAL_RESPONDED);
     });
 
     it('should return correct values if closed', () => {
@@ -143,11 +143,69 @@ describe('View messages controller', () => {
       const queryThree = { id: 'parentTwo', createdOn: '2026-01-02' };
       const queryFour = { id: 'parent', createdOn: '2026-01-01' };
       let queries = [query, queryTwo, queryFour, queryThree];
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSED);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, false)).to.equal(MessageStatus.CLOSED);
       query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSED);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, false)).to.equal(MessageStatus.CLOSED);
       queries = [query, queryFour, queryThree];
-      expect(getStatus(queries, queryFour as Partial<QmQuery>)).to.equal(MessageStatus.CLOSED);
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, false)).to.equal(MessageStatus.CLOSED);
+    });
+  });
+
+  describe('getStatus outgoing comms', () => {
+    it('should return correct values if not closed', () => {
+      const query = { id: 'childOne', parentId: 'parent', createdOn: '2026-01-04' };
+      const queryTwo = { id: 'childTwo', parentId: 'parent', createdOn: '2026-01-03' };
+      const queryThree = { id: 'parentTwo', createdOn: '2026-01-02' };
+      const queryFour = { id: 'parent', createdOn: '2026-01-01' };
+      let queries = [query, queryTwo, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, true)).to.equal(MessageStatus.AWAITING_CITIZEN_RESPONSE);
+      queries = [query, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, true)).to.equal(MessageStatus.CITIZEN_RESPONDED);
+      query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, true)).to.equal(MessageStatus.CLOSURE_REQUEST);
+    });
+
+    it('should return correct values if closed', () => {
+      const query = { id: 'childOne', parentId: 'parent', createdOn: '2026-01-04', isClosed: 'Yes' };
+      const queryTwo = { id: 'childTwo', parentId: 'parent', createdOn: '2026-01-03' };
+      const queryThree = { id: 'parentTwo', createdOn: '2026-01-02' };
+      const queryFour = { id: 'parent', createdOn: '2026-01-01' };
+      let queries = [query, queryTwo, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, true)).to.equal(MessageStatus.CLOSED);
+      query['body'] = i18n.pages.closeMessage.messageDetailsPrefix + 'some text';
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, true)).to.equal(MessageStatus.CLOSED);
+      queries = [query, queryFour, queryThree];
+      expect(getStatus(queries, queryFour as Partial<QmQuery>, true)).to.equal(MessageStatus.CLOSED);
+    });
+  });
+
+  describe('getMessageHeading', () => {
+    const citizenQuery: QmQuery = createQueryMock('one', false);
+    const staffQuery: QmQuery = createQueryMock('two', true);
+
+    it('returns correct for closed citizen query', () => {
+      const closedCitizenQuery: QmQuery = { ...citizenQuery, body: i18n.pages.closeMessage.messageDetailsPrefix };
+      const closedStaffQuery: QmQuery = { ...staffQuery, body: i18n.pages.closeMessage.messageDetailsPrefix };
+      expect(getMessageHeading(closedCitizenQuery, false)).to.equal(i18n.pages.viewMessage.card.closureRequestHeading);
+      expect(getMessageHeading(closedCitizenQuery, true)).to.equal(i18n.pages.viewMessage.card.closureRequestHeading);
+      expect(getMessageHeading(closedStaffQuery, false)).to.not.equal(i18n.pages.viewMessage.card.closureRequestHeading);
+      expect(getMessageHeading(closedStaffQuery, true)).to.not.equal(i18n.pages.viewMessage.card.closureRequestHeading);
+    });
+
+    it('returns citizen follow up heading for citizen query non outgoing comms', () => {
+      expect(getMessageHeading(citizenQuery, false)).to.equal(i18n.pages.viewMessage.card.followUpHeading);
+    });
+
+    it('returns tribunal response for staff query non outgoing comms', () => {
+      expect(getMessageHeading(staffQuery, false)).to.equal(i18n.pages.viewMessage.card.responseHeading);
+    });
+
+    it('returns citizen response heading for citizen query outgoing comms', () => {
+      expect(getMessageHeading(citizenQuery, true)).to.equal(i18n.pages.viewMessage.card.outgoingCommResponseHeading);
+    });
+
+    it('returns tribunal follow up for staff query outgoing comms', () => {
+      expect(getMessageHeading(staffQuery, true)).to.equal(i18n.pages.viewMessage.card.outgoingCommFollowUpHeading);
     });
   });
 
@@ -170,12 +228,16 @@ describe('View messages controller', () => {
       const queryThree = createQueryMock('Three', true, false);
       const queryFour = createQueryMock('Four', false, false, '', false);
       const queries = [queryOne, queryThree, queryTwo, queryFour];
-      const final = convertQueriesToTableValues(queries, 'citizenIdamUid');
-      expect(final).to.have.length(3);
+      const final = convertQueriesToTableValues(queries, 'citizenIdamUid', false);
+      const outgoingComms = convertQueriesToTableValues(queries, 'citizenIdamUid', true);
+      expect(final).to.have.length(2);
+      expect(outgoingComms).to.have.length(1);
       expect(final).to.deep.equal([
-        createTableQueryMock('Three', 'The Tribunal', 'The Tribunal', false, false, 'Awaiting response'),
         createTableQueryMock('Two', 'You', 'The Tribunal', false, true, 'Closed'),
         createTableQueryMock('Four', 'Previous representative', 'Previous representative', false, false, 'Awaiting response')
+      ]);
+      expect(outgoingComms).to.deep.equal([
+        createTableQueryMock('Three', 'The Tribunal', 'The Tribunal', false, false, 'Awaiting your response'),
       ]);
     });
   });
@@ -186,20 +248,22 @@ describe('View messages controller', () => {
 
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-messages.njk', {
         previousPage: paths.common.overview,
-        citizenQueries: []
+        citizenQueries: [],
+        outgoingComms: []
       });
     });
 
     it('getViewMessagesPage renders with non-empty table if queries', () => {
       const citizenQueries = [createQueryMock('One'), createQueryMock('Two')];
-      const lrQueries = [createQueryMock('Three')];
       req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: citizenQueries };
       getViewMessagesPage(req as Request, res as Response, next);
 
-      const citizenTable = convertQueriesToTableValues(citizenQueries, 'someIdamId');
+      const citizenTable = convertQueriesToTableValues(citizenQueries, 'someIdamId', false);
+      const outgoingComms = convertQueriesToTableValues(citizenQueries, 'someIdamId', true);
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-messages.njk', {
         previousPage: paths.common.overview,
-        citizenQueries: citizenTable
+        citizenQueries: citizenTable,
+        outgoingComms: outgoingComms
       });
     });
 
@@ -219,7 +283,7 @@ describe('View messages controller', () => {
       query.createdOn = undefined;
       query.createdBy = undefined;
       query.messageHeading = 'Tribunal response';
-      const newQ = formatQueryForView(query, 'citizenIdamUid');
+      const newQ = formatQueryForView(query, 'citizenIdamUid', false);
 
       expect(newQ).to.deep.equal(query);
     });
@@ -230,7 +294,7 @@ describe('View messages controller', () => {
       query.createdOn = new Date(2019, 10, 11).toISOString();
       query.createdBy = 'citizenIdamUid';
       query.isHmctsStaff = 'No';
-      const newQ = formatQueryForView(query, 'citizenIdamUid');
+      const newQ = formatQueryForView(query, 'citizenIdamUid', false);
 
       expect(newQ).to.not.deep.equal(query);
       expect(newQ.id).to.equal(query.id);
@@ -249,11 +313,37 @@ describe('View messages controller', () => {
       expect(newQ.isClosed).to.equal(query.isClosed);
       expect(newQ.parentId).to.equal(query.parentId);
     });
+
+    it('passed through outgoing comms to heading', () => {
+      const query: QmQuery = createQueryMock('', true, false, '', true);
+      query.hearingDate = '2020-10-01';
+      query.createdOn = new Date(2019, 10, 11).toISOString();
+      query.createdBy = 'citizenIdamUid';
+      query.isHmctsStaff = 'No';
+      const newQ = formatQueryForView(query, 'citizenIdamUid', true);
+
+      expect(newQ).to.not.deep.equal(query);
+      expect(newQ.id).to.equal(query.id);
+      expect(newQ.body).to.equal(query.body);
+      expect(newQ.name).to.not.equal(query.name);
+      expect(newQ.name).to.equal('You');
+      expect(newQ.subject).to.equal(query.subject);
+      expect(newQ.createdBy).to.equal(query.createdBy);
+      expect(newQ.createdOn).to.not.equal(query.createdOn);
+      expect(newQ.createdOn).to.equal('11 November 2019');
+      expect(newQ.attachments).to.equal(query.attachments);
+      expect(newQ.messageHeading).to.equal('Your response');
+      expect(newQ.isHearingRelated).to.equal(query.isHearingRelated);
+      expect(newQ.hearingDate).to.not.equal(query.hearingDate);
+      expect(newQ.hearingDate).to.equal('01 October 2020');
+      expect(newQ.isClosed).to.equal(query.isClosed);
+      expect(newQ.parentId).to.equal(query.parentId);
+    });
   });
 
   describe('getViewMessagePage', () => {
     const queryOne = createQueryMock('One', true, true, 'someIdTwo', false, true, true);
-    const queryTwo = createQueryMock('Two', true, false, '', true);
+    const queryTwo = createQueryMock('Two', false, false, '', true);
     const queryThree = createQueryMock('Three', false);
     const queries = [queryOne, queryThree, queryTwo];
     it('getViewMessagePage redirects to viewMessages if no valid parent query', () => {
@@ -297,12 +387,13 @@ describe('View messages controller', () => {
 
       expect(redirectStub).to.not.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
-        'childrenQueries': [formatQueryForView(queryOne, 'citizenIdamUid')],
+        'childrenQueries': [formatQueryForView(queryOne, 'citizenIdamUid', false)],
         'closeMessagePath': '/close-message-permission/' + queryTwo.id,
+        'respondPath': '/respond-message-permission/' + queryTwo.id,
         'closedMessageDate': '02 March 2030',
         'followUpPath': '/follow-up-message-permission/' + queryTwo.id,
         'latestChildStatus': 'Closed',
-        'parentQuery': formatQueryForView(queryTwo, 'citizenIdamUid'),
+        'parentQuery': formatQueryForView(queryTwo, 'citizenIdamUid', false),
         'previousPage': '/view-messages'
       });
     });
@@ -317,9 +408,10 @@ describe('View messages controller', () => {
         'childrenQueries': [],
         'responseByDate': '11 February 2026',
         'closeMessagePath': '/close-message-permission/' + queryThree.id,
+        'respondPath': '/respond-message-permission/' + queryThree.id,
         'followUpPath': '/follow-up-message-permission/' + queryThree.id,
         'latestChildStatus': 'Awaiting response',
-        'parentQuery': formatQueryForView(queryThree, 'citizenIdamUid'),
+        'parentQuery': formatQueryForView(queryThree, 'citizenIdamUid', false),
         'previousPage': '/view-messages'
       });
     });

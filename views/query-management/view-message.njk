@@ -17,7 +17,7 @@
   {% else %}
     {% set attachmentsHtml = i18n.pages.viewMessage.card.noAttachments %}
   {% endif  %}
-
+  {% set isOutgoingComms = parentQuery.isHmctsStaff === 'Yes' %}
   {% set parentRows = [
      { key: { text: i18n.pages.viewMessage.card.subject }, value: { text: parentQuery.subject } },
      { key: { text: i18n.pages.viewMessage.card.body }, value: { text: parentQuery.body } },
@@ -38,7 +38,7 @@
     { key: { text: i18n.pages.viewMessage.card.createdOn }, value: { text: parentQuery.createdOn } }
    ), parentRows) %}
   {{ govukSummaryList({
-    card: { title: { text: i18n.pages.viewMessage.card.parentHeading } },
+    card: { title: { text: i18n.pages.viewMessage.card.outgoingCommHeading if isOutgoingComms else i18n.pages.viewMessage.card.parentHeading } },
     rows: parentRows
   }) }}
 
@@ -85,13 +85,30 @@
     {{ govukButton({
       text: i18n.pages.viewMessage.followUpButton,
       href: followUpPath,
-      classes: "govuk-button--secondary"
+      classes: "govuk-button"
     }) }}
     {{ govukButton({
       text: i18n.pages.viewMessage.closeMessageButton,
       href: closeMessagePath,
+      classes: "govuk-button--secondary"
+    }) }}
+  {% elif latestChildStatus === 'Awaiting your response' %}
+    <h2 class="govuk-heading-m">{{ i18n.pages.viewMessage.outgoingComms.heading }}</h2>
+    <p class="govuk-body">{{ i18n.pages.viewMessage.outgoingComms.text }}</p>
+    <p class="govuk-body">{{ i18n.pages.viewMessage.outgoingComms.text2 }}</p>
+    {{ govukButton({
+      text: i18n.pages.viewMessage.respondButton,
+      href: respondPath,
       classes: "govuk-button"
     }) }}
+    {{ govukButton({
+      text: i18n.pages.viewMessage.closeMessageButton,
+      href: closeMessagePath,
+      classes: "govuk-button--secondary"
+    }) }}
+  {% elif latestChildStatus === 'You have responded' %}
+    <h2 class="govuk-heading-m">{{ i18n.pages.viewMessage.awaitingTribunalResponse.heading }}</h2>
+    <p class="govuk-body">{{ i18n.pages.viewMessage.awaitingTribunalResponse.text | eval | safe }}</p>
   {% else %}
     <h2 class="govuk-heading-m">{{ i18n.pages.viewMessage.awaitingResponse.heading }}</h2>
     <p class="govuk-body">{{ i18n.pages.viewMessage.awaitingResponse.text | eval | safe }}</p>

@@ -333,8 +333,8 @@ Feature: Query management
     And I check page accessibility
 
     When I click "Confirm and send" button
-    #Then I should see the Sent message confirmation page
-    #And I check page accessibility
+    Then I should see the Sent message confirmation page
+    And I check page accessibility
 
   Scenario: Follow up message
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
@@ -420,6 +420,17 @@ Feature: Query management
     Then I see "View message" in title
     And I see the close query request button
     When I click the "Request to close this message" button
+
+    Then I see "Message sharing permission" in title
+    And I see the message sharing permission page content
+    And I check page accessibility
+
+    When I click continue
+    Then I should see error "Select the checkbox if you agree that your message can be shared with the other party"
+    And I check page accessibility
+
+    When I check the agreement
+    And I click continue
 
     Then I see "Request closure of message" in title
     And I see the Close query request page content

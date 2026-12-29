@@ -168,7 +168,7 @@ export const Events = {
     summary: 'Create case summary',
     description: 'Create case summary'
   },
-  ASK_QUERY: {
+  RAISE_QUERY: {
     id: 'queryManagementRaiseQuery',
     summary: 'Raise Query',
     description: 'Query management raise query'

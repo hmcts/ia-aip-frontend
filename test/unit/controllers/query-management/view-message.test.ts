@@ -275,21 +275,19 @@ describe('View messages controller', () => {
       expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.viewMessages);
     });
 
-    it('getViewMessagePage renders to page if valid parent query One', () => {
+    it('getViewMessagePage will redirect back if parent query One has a parentId', () => {
       req.session.appeal.qmLegalRepresentativeQueries = { roleOnCase: '', caseMessages: queries };
       req.params.id = queryOne.id;
       getViewMessagePage(req as Request, res as Response, next);
 
-      expect(redirectStub).to.not.be.called;
-      expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
-        'childrenQueries': [],
-        'closeMessagePath': '/close-message-permission/' + queryOne.id,
-        'closedMessageDate': '02 March 2030',
-        'followUpPath': '/follow-up-message-permission/' + queryOne.id,
-        'latestChildStatus': 'Closed',
-        'parentQuery': formatQueryForView(queryOne, 'citizenIdamUid'),
-        'previousPage': '/view-messages'
-      });
+      expect(req.session.appeal.messageSubject).to.be.undefined;
+      expect(req.session.appeal.messageDetails).to.be.undefined;
+      expect(req.session.appeal.messageDocs).to.be.undefined;
+      expect(req.session.appeal.hearingDate).to.be.undefined;
+      expect(req.session.appeal.isHearingRelated).to.be.undefined;
+
+      expect(renderStub).to.not.be.called;
+      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.viewMessages);
     });
 
     it('getViewMessagePage renders to page if valid parent query Two', () => {

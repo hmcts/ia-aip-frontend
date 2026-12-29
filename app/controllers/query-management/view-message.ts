@@ -108,11 +108,10 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
     const parentQueryId = req.params.id;
     const idamId: string = req.idam?.userDetails?.uid || '';
     const parentQuery: QmQuery = queries.find(q => q.id === parentQueryId);
-    if (!parentQuery) {
+    if (!parentQuery || !!parentQuery.parentId) {
       return res.redirect(paths.queryManagement.viewMessages);
     }
     const childrenQueries: QmQuery[] = getChildrenMessages(queries, parentQuery);
-    const latestChildQuery = childrenQueries.length > 0 ? childrenQueries.at(-1) : parentQuery;
 
     const parentQueryFormatted: QmQuery = formatQueryForView(parentQuery, idamId);
     const childrenQueriesFormatted: QmQuery[] = childrenQueries.map(q => formatQueryForView(q, idamId));

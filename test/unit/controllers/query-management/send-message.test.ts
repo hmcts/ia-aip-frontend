@@ -8,7 +8,7 @@ import {
   getSendMessagePermissionPage,
   postMessageListPage, postSendMessageCya,
   postSendMessagePage,
-  postSendMessagePermissionPage, setupmessageListController
+  postSendMessagePermissionPage, setupMessageListController
 } from '../../../../app/controllers/query-management/send-message';
 import { paths } from '../../../../app/paths';
 import { DocumentManagementService } from '../../../../app/service/document-management-service';
@@ -695,12 +695,12 @@ describe('Send message controller', () => {
     });
   });
 
-  describe('setupmessageListController', () => {
+  describe('setupMessageListController', () => {
     it('should setup the routes', () => {
       const routerGetStub: sinon.SinonStub = sandbox.stub(express.Router, 'get');
       const routerPostStub: sinon.SinonStub = sandbox.stub(express.Router, 'post');
       
-      setupmessageListController([], updateAppealService as UpdateAppealService, documentManagementService as DocumentManagementService);
+      setupMessageListController([], updateAppealService as UpdateAppealService, documentManagementService as DocumentManagementService);
       expect(routerGetStub.calledWith(paths.queryManagement.messageList)).to.equal(true);
       expect(routerPostStub.calledWith(paths.queryManagement.messageList)).to.equal(true);
       expect(routerGetStub.calledWith(paths.queryManagement.commonQueries)).to.equal(true);

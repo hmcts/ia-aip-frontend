@@ -765,6 +765,9 @@ describe('Common query functions', () => {
         ]
       };
 
+      const [template, actualViewModel] = submitStub.firstCall.args;
+
+      expect(actualViewModel).to.deep.eq(expectedAppeal);
       expect(submitStub).to.have.been.calledOnceWithExactly(Events.RAISE_QUERY, expectedAppeal, 'idamUID', 'atoken');
 
       expect(res.redirect).to.have.been.calledOnceWithExactly(

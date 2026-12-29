@@ -249,7 +249,44 @@ function buildSummaryRows(req: Request, message: string): SummaryRow[] {
   return summaryRows;
 }
 
-function postMessageCya(type: MessageType, updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService) {
+async function postMessage(req: Request, specificQmFieldsToAdd: QmQuery, documentManagementService: DocumentManagementService, updateAppealService: UpdateAppealService, extraBody = '') {
+  const body: string = extraBody + req.session.appeal.messageDetails;
+  const givenName = req.session.appeal?.application?.personalDetails?.givenNames || '';
+  const familyName = req.session.appeal?.application?.personalDetails?.familyName || '';
+  const qmQuery: QmQuery = {
+    id: randomUUID(),
+    body: body,
+    name: `${givenName} ${familyName}`,
+    createdBy: req.idam.userDetails.uid,
+    createdOn: new Date().toISOString(),
+    ...specificQmFieldsToAdd
+  };
+  if (req.session.appeal?.messageDocs) {
+    qmQuery.attachments = await documentManagementService.uploadFiles(req, req.session.appeal.messageDocs);
+  }
+  const appeal: Appeal = {
+    ...req.session.appeal
+  };
+  if (req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages?.length > 0) {
+    appeal.qmLegalRepresentativeQueries.caseMessages.push(qmQuery);
+  } else {
+    appeal.qmLegalRepresentativeQueries = {
+      roleOnCase: '',
+      caseMessages: [qmQuery]
+    };
+  }
+
+  const appealUpdated: Appeal = await updateAppealService.submitEventRefactored(Events.RAISE_QUERY, appeal, req.idam.userDetails.uid, req.cookies['__auth-token']);
+  req.session.refreshCasesList = true;
+
+  req.session.appeal = {
+    ...req.session.appeal,
+    ...appealUpdated
+  };
+  deleteTemporaryMessageFields(req);
+}
+
+function postMessageCya(type: MessageType, updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService, postMessageFn = postMessage) {
   const messagePath = getPathFromType(type);
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -257,42 +294,9 @@ function postMessageCya(type: MessageType, updateAppealService: UpdateAppealServ
       const specificQmFieldsToAdd: QmQuery = {
         parentId: parentId
       };
+      const extraBody: string = type === 'close' ? i18n.pages.closeMessage.messageDetailsPrefix : '';
 
-      const body: string = (type === 'close' ? i18n.pages.closeMessage.messageDetailsPrefix : '')
-        + req.session.appeal.messageDetails;
-      const givenName = req.session.appeal?.application?.personalDetails?.givenNames || '';
-      const familyName = req.session.appeal?.application?.personalDetails?.familyName || '';
-      const qmQuery: QmQuery = {
-        id: randomUUID(),
-        body: body,
-        name: `${givenName} ${familyName}`,
-        createdBy: req.idam.userDetails.uid,
-        createdOn: new Date().toISOString(),
-        ...specificQmFieldsToAdd
-      };
-      if (req.session.appeal?.messageDocs) {
-        qmQuery.attachments = await documentManagementService.uploadFiles(req, req.session.appeal.messageDocs);
-      }
-      const appeal: Appeal = {
-        ...req.session.appeal
-      };
-      if (req.session.appeal?.qmLegalRepresentativeQueries?.caseMessages?.length > 0) {
-        appeal.qmLegalRepresentativeQueries.caseMessages.push(qmQuery);
-      } else {
-        appeal.qmLegalRepresentativeQueries = {
-          roleOnCase: '',
-          caseMessages: [qmQuery]
-        };
-      }
-
-      const appealUpdated: Appeal = await updateAppealService.submitEventRefactored(Events.RAISE_QUERY, appeal, req.idam.userDetails.uid, req.cookies['__auth-token']);
-      req.session.refreshCasesList = true;
-
-      req.session.appeal = {
-        ...req.session.appeal,
-        ...appealUpdated
-      };
-      deleteTemporaryMessageFields(req);
+      await postMessageFn(req, specificQmFieldsToAdd, documentManagementService, updateAppealService, extraBody);
 
       return res.redirect(getMessagePath(messagePath.confirmation, parentId));
     } catch (e) {
@@ -325,6 +329,7 @@ export {
   getMessagePageContentFromType,
   getMessagePage,
   postMessagePage,
+  postMessage,
   getMessageCya,
   buildSummaryRows,
   postMessageCya,

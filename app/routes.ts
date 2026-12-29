@@ -194,7 +194,7 @@ import { setupUpdateNlrDetailsControllers } from './controllers/non-legal-repres
 import { setupOutOfCountryFeatureToggleController } from './controllers/out-of-country/ooc-feature-toggle';
 import { setupCloseMessageController } from './controllers/query-management/close-message';
 import { setupFollowUpMessageController } from './controllers/query-management/follow-up-message';
-import { setupmessageListController } from './controllers/query-management/send-message';
+import { setupMessageListController } from './controllers/query-management/send-message';
 import { setupViewMessageController } from './controllers/query-management/view-message';
 import {
   setupCheckAndSendController as setupReasonsForAppealCheckAndSendController
@@ -373,7 +373,7 @@ const outOfCountryFeatureToggleController = setupOutOfCountryFeatureToggleContro
 
 const whatToExpectAtCmaNextController = setupcmaGuidancePageController(middleware);
 const deportationOrderController = setupDeportationOrderController(middleware, updateAppealService);
-const messageListController = setupmessageListController(middleware, updateAppealService, documentManagementService);
+const messageListController = setupMessageListController(middleware, updateAppealService, documentManagementService);
 const followUpQueryController = setupFollowUpMessageController(middleware, updateAppealService, documentManagementService);
 const closeMessageController = setupCloseMessageController(middleware, updateAppealService, documentManagementService);
 const viewMessageController = setupViewMessageController(middleware);

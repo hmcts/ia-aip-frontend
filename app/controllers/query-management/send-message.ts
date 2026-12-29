@@ -253,7 +253,7 @@ function getSendMessageConfirmation(req: Request, res: Response, next: NextFunct
   }
 }
 
-function setupmessageListController(middleware: Middleware[], updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService): Router {
+function setupMessageListController(middleware: Middleware[], updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService): Router {
   const router = Router();
   router.get(paths.queryManagement.messageList, middleware, getMessageListPage);
   router.post(paths.queryManagement.messageList, middleware, postMessageListPage);
@@ -282,5 +282,5 @@ export {
   buildSummaryRows,
   postSendMessageCya,
   getSendMessageConfirmation,
-  setupmessageListController
+  setupMessageListController
 };

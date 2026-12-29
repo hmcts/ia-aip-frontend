@@ -283,7 +283,7 @@ describe('View messages controller', () => {
       expect(redirectStub).to.not.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
         'childrenQueries': [],
-        'closeMessagePath': '/close-message/' + queryOne.id,
+        'closeMessagePath': '/close-message-permission/' + queryOne.id,
         'closedMessageDate': '02 March 2030',
         'followUpPath': '/follow-up-message-permission/' + queryOne.id,
         'latestChildStatus': 'Closed',
@@ -300,7 +300,7 @@ describe('View messages controller', () => {
       expect(redirectStub).to.not.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
         'childrenQueries': [formatQueryForView(queryOne, 'citizenIdamUid')],
-        'closeMessagePath': '/close-message/' + queryTwo.id,
+        'closeMessagePath': '/close-message-permission/' + queryTwo.id,
         'closedMessageDate': '02 March 2030',
         'followUpPath': '/follow-up-message-permission/' + queryTwo.id,
         'latestChildStatus': 'Closed',
@@ -318,7 +318,7 @@ describe('View messages controller', () => {
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/view-message.njk', {
         'childrenQueries': [],
         'responseByDate': '11 February 2026',
-        'closeMessagePath': '/close-message/' + queryThree.id,
+        'closeMessagePath': '/close-message-permission/' + queryThree.id,
         'followUpPath': '/follow-up-message-permission/' + queryThree.id,
         'latestChildStatus': 'Awaiting response',
         'parentQuery': formatQueryForView(queryThree, 'citizenIdamUid'),

@@ -128,7 +128,7 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
       childrenQueries: childrenQueriesFormatted,
       latestChildStatus: latestChildStatus,
       followUpPath: getMessagePath(paths.qmFollowUpMessage.permission, parentQuery.id),
-      closeMessagePath: getMessagePath(paths.qmCloseMessage.message, parentQuery.id)
+      closeMessagePath: getMessagePath(paths.qmCloseMessage.permission, parentQuery.id)
     };
     if (latestChildStatus === MessageStatus.CLOSED) {
       renderObj['closedMessageDate'] = latestChildQueryFormatted.createdOn;

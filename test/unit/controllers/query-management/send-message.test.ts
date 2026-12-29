@@ -127,7 +127,7 @@ describe('Send message controller', () => {
 
       postMessageListPage(req as Request, res as Response, next);
 
-      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.sendMessage.permission);
+      expect(redirectStub).to.be.calledOnceWith(paths.qmSendMessage.permission);
       expect(renderStub).to.not.be.called;
     });
 
@@ -180,7 +180,7 @@ describe('Send message controller', () => {
       getSendMessagePermissionPage(req as Request, res as Response, next);
 
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message-permission.njk', {
-        formAction: paths.queryManagement.sendMessage.permission,
+        formAction: paths.qmSendMessage.permission,
         previousPage: paths.queryManagement.messageList
       });
     });
@@ -201,7 +201,7 @@ describe('Send message controller', () => {
 
       const error = buildExpectedError('statement', i18n.validationErrors.sendMessagePermissionStatement);
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message-permission.njk', {
-        formAction: paths.queryManagement.sendMessage.permission,
+        formAction: paths.qmSendMessage.permission,
         previousPage: paths.queryManagement.messageList,
         error: { statement: error },
         errorList: [error]
@@ -215,7 +215,7 @@ describe('Send message controller', () => {
 
       postSendMessagePermissionPage(req as Request, res as Response, next);
 
-      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.sendMessage.message);
+      expect(redirectStub).to.be.calledOnceWith(paths.qmSendMessage.message);
       expect(renderStub).to.not.be.called;
     });
 
@@ -235,18 +235,18 @@ describe('Send message controller', () => {
 
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           subject: undefined,
           hasSubject: true,
           details: undefined,
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           evidences: [],
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           hearingDate: undefined,
           isHearingRelated: undefined,
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: undefined,
           errorList: undefined
         });
@@ -267,18 +267,18 @@ describe('Send message controller', () => {
       const error = buildExpectedError('file-upload', i18n.validationErrors.fileUpload.noFileSelected);
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           hasSubject: true,
           subject: 'someSubject',
           details: 'someDetails',
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           evidences: [fileOne, fileTwo],
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           hearingDate: { day: '1', month: '2', year: '1999' },
           isHearingRelated: 'Yes',
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: { 'file-upload': error },
           errorList: [error]
         });
@@ -302,19 +302,19 @@ describe('Send message controller', () => {
       const hearingError = buildExpectedError('isHearingRelated', 'Please select Yes if this message is related to a hearing');
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           subject: undefined,
           details: undefined,
           hasSubject: true,
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           evidences: [],
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           isHearingRelated: undefined,
           hearingDate: { day: undefined, month: undefined, year: undefined },
           hearingErrorMessage: 'Please select Yes if this message is related to a hearing',
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: { isHearingRelated: hearingError, messageDetails: detailsError, messageSubject: subjectError },
           errorList: [subjectError, detailsError, hearingError]
         });
@@ -335,19 +335,19 @@ describe('Send message controller', () => {
       let hearingError = buildExpectedError('day', hearingErrorMessage);
       expectRenderedCalledWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           subject: 'someSubject',
           details: 'someDetails',
           hasSubject: true,
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           evidences: files,
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           isHearingRelated: 'Yes',
           hearingDate: { day: undefined, month: undefined, year: undefined },
           hearingErrorMessage: hearingErrorMessage,
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: { day: hearingError },
           errorList: [hearingError]
         });
@@ -357,19 +357,19 @@ describe('Send message controller', () => {
       hearingError = buildExpectedError('month', hearingErrorMessage);
       expectRenderedCalledWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           subject: 'someSubject',
           details: 'someDetails',
           hasSubject: true,
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           evidences: files,
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           isHearingRelated: 'Yes',
           hearingDate: { day: '01', month: undefined, year: undefined },
           hearingErrorMessage: hearingErrorMessage,
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: { month: hearingError },
           errorList: [hearingError]
         });
@@ -379,19 +379,19 @@ describe('Send message controller', () => {
       hearingError = buildExpectedError('year', hearingErrorMessage);
       expectRenderedCalledWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           subject: 'someSubject',
           details: 'someDetails',
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           hasSubject: true,
           evidences: files,
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           isHearingRelated: 'Yes',
           hearingDate: { day: '01', month: '01', year: undefined },
           hearingErrorMessage: hearingErrorMessage,
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: { year: hearingError },
           errorList: [hearingError]
         });
@@ -412,19 +412,19 @@ describe('Send message controller', () => {
       const hearingError = buildExpectedError('date', hearingErrorMessage);
       expectRenderedCalledWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: paths.queryManagement.sendMessage.permission,
+          previousPage: paths.qmSendMessage.permission,
           title: i18n.pages.sendMessage.title,
           subject: 'someSubject',
           details: 'someDetails',
           hasSubject: true,
-          evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+          evidenceUploadAction: paths.qmSendMessage.upload,
           evidences: files,
-          evidenceCTA: paths.queryManagement.sendMessage.delete,
+          evidenceCTA: paths.qmSendMessage.delete,
           shouldAskAboutHearing: true,
           isHearingRelated: 'Yes',
           hearingDate: { day: '01', month: '01', year: '2000' },
           hearingErrorMessage: hearingErrorMessage,
-          formAction: paths.queryManagement.sendMessage.message,
+          formAction: paths.qmSendMessage.message,
           errors: { date: hearingError },
           errorList: [hearingError]
         });
@@ -442,7 +442,7 @@ describe('Send message controller', () => {
       postSendMessagePage(req as Request, res as Response, next);
 
       expect(renderStub).to.not.be.called;
-      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.sendMessage.cya);
+      expect(redirectStub).to.be.calledOnceWith(paths.qmSendMessage.cya);
     });
 
     it('catches error if thrown', () => {
@@ -459,7 +459,7 @@ describe('Send message controller', () => {
     it('getSendMessageCya redirects back to sendMessage if missing messageDetails from req', () => {
       getSendMessageCya(req as Request, res as Response, next);
 
-      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.sendMessage.message);
+      expect(redirectStub).to.be.calledOnceWith(paths.qmSendMessage.message);
       expect(renderStub).not.to.be.called;
     });
 
@@ -467,7 +467,7 @@ describe('Send message controller', () => {
       req.session.appeal.messageDetails = 'something';
       getSendMessageCya(req as Request, res as Response, next);
 
-      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.sendMessage.message);
+      expect(redirectStub).to.be.calledOnceWith(paths.qmSendMessage.message);
       expect(renderStub).not.to.be.called;
     });
 
@@ -476,7 +476,7 @@ describe('Send message controller', () => {
       req.session.appeal.messageSubject = 'something';
       getSendMessageCya(req as Request, res as Response, next);
 
-      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.sendMessage.message);
+      expect(redirectStub).to.be.calledOnceWith(paths.qmSendMessage.message);
       expect(renderStub).not.to.be.called;
     });
 
@@ -490,8 +490,8 @@ describe('Send message controller', () => {
       expect(redirectStub).not.to.be.called;
       expectRenderedCalledOnceWithArgs(renderStub, 'templates/check-and-send.njk', {
         pageTitle: i18n.pages.checkYourAnswers.title,
-        continuePath: paths.queryManagement.sendMessage.cya,
-        previousPage: paths.queryManagement.sendMessage.message,
+        continuePath: paths.qmSendMessage.cya,
+        previousPage: paths.qmSendMessage.message,
         cancelPath: paths.common.overview,
         noContactUs: true,
         summaryRows: sinon.match.any
@@ -632,7 +632,7 @@ describe('Send message controller', () => {
       );
 
       expect(res.redirect).to.have.been.calledOnceWithExactly(
-        paths.queryManagement.sendMessage.confirmation
+        paths.qmSendMessage.confirmation
       );
 
       expect(next).not.to.have.been.called;
@@ -655,7 +655,7 @@ describe('Send message controller', () => {
       );
 
       expect(res.redirect).to.have.been.calledOnceWithExactly(
-        paths.queryManagement.sendMessage.confirmation
+        paths.qmSendMessage.confirmation
       );
 
       expect(next).not.to.have.been.called;
@@ -704,15 +704,15 @@ describe('Send message controller', () => {
       expect(routerGetStub.calledWith(paths.queryManagement.messageList)).to.equal(true);
       expect(routerPostStub.calledWith(paths.queryManagement.messageList)).to.equal(true);
       expect(routerGetStub.calledWith(paths.queryManagement.commonQueries)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.sendMessage.permission)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.sendMessage.permission)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.sendMessage.message)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.sendMessage.upload)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.sendMessage.delete)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.sendMessage.message)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.sendMessage.cya)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.sendMessage.cya)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.sendMessage.confirmation)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmSendMessage.permission)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmSendMessage.permission)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmSendMessage.message)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmSendMessage.upload)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmSendMessage.delete)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmSendMessage.message)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmSendMessage.cya)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmSendMessage.cya)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmSendMessage.confirmation)).to.equal(true);
     });
   });
 

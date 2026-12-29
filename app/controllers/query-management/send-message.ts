@@ -45,7 +45,7 @@ function postMessageListPage(req: Request, res: Response, next: NextFunction) {
     if (chosenCommonQueryValue) {
       return res.redirect(`${paths.queryManagement.commonQueries}?queryValue=${req.body['queries']}`);
     } else {
-      return res.redirect(paths.queryManagement.sendMessage.permission);
+      return res.redirect(paths.qmSendMessage.permission);
     }
   } catch (e) {
     next(e);
@@ -73,7 +73,7 @@ function getSendMessagePermissionPage(req: Request, res: Response, next: NextFun
   try {
     return res.render('query-management/send-message-permission.njk', {
       previousPage: paths.queryManagement.messageList,
-      formAction: paths.queryManagement.sendMessage.permission
+      formAction: paths.qmSendMessage.permission
     });
   } catch (e) {
     next(e);
@@ -86,13 +86,13 @@ function postSendMessagePermissionPage(req: Request, res: Response, next: NextFu
     if (validation) {
       return res.render('query-management/send-message-permission.njk', {
         previousPage: paths.queryManagement.messageList,
-        formAction: paths.queryManagement.sendMessage.permission,
+        formAction: paths.qmSendMessage.permission,
         error: validation,
         errorList: Object.values(validation)
       });
     }
 
-    return res.redirect(paths.queryManagement.sendMessage.message);
+    return res.redirect(paths.qmSendMessage.message);
   } catch (error) {
     next(error);
   }
@@ -103,18 +103,18 @@ function getSendMessagePage(req: Request, res: Response, next: NextFunction) {
     const errCode: string = req?.query['errorCode'] as string;
     const errors = { 'file-upload': createStructuredError('file-upload', getFileUploadError(errCode)) };
     return res.render('query-management/send-message.njk', {
-      previousPage: paths.queryManagement.sendMessage.permission,
+      previousPage: paths.qmSendMessage.permission,
       title: i18n.pages.sendMessage.title,
       hasSubject: true,
       subject: req.session.appeal?.messageSubject,
       details: req.session.appeal?.messageDetails,
-      evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+      evidenceUploadAction: paths.qmSendMessage.upload,
       evidences: req.session.appeal?.messageDocs || [],
-      evidenceCTA: paths.queryManagement.sendMessage.delete,
+      evidenceCTA: paths.qmSendMessage.delete,
       shouldAskAboutHearing: true,
       hearingDate: req.session.appeal?.hearingDate,
       isHearingRelated: req.session.appeal?.isHearingRelated,
-      formAction: paths.queryManagement.sendMessage.message,
+      formAction: paths.qmSendMessage.message,
       errors: errCode ? errors : undefined,
       errorList: errCode ? Object.values(errors) : undefined
     });
@@ -143,24 +143,24 @@ function postSendMessagePage(req: Request, res: Response, next: NextFunction) {
         }
       }
       return res.render('query-management/send-message.njk', {
-        previousPage: paths.queryManagement.sendMessage.permission,
+        previousPage: paths.qmSendMessage.permission,
         title: i18n.pages.sendMessage.title,
         hasSubject: true,
         subject: req.body?.[i18n.pages.sendMessage.subjectId],
         details: req.body?.[i18n.pages.sendMessage.messageId],
-        evidenceUploadAction: paths.queryManagement.sendMessage.upload,
+        evidenceUploadAction: paths.qmSendMessage.upload,
         evidences: req.session.appeal?.messageDocs || [],
-        evidenceCTA: paths.queryManagement.sendMessage.delete,
+        evidenceCTA: paths.qmSendMessage.delete,
         shouldAskAboutHearing: true,
         isHearingRelated: req.session.appeal?.isHearingRelated,
         hearingDate: req.session.appeal?.hearingDate,
         hearingErrorMessage: hearingErrorMessage,
-        formAction: paths.queryManagement.sendMessage.message,
+        formAction: paths.qmSendMessage.message,
         errors: validation,
         errorList: Object.values(validation)
       });
     }
-    return res.redirect(paths.queryManagement.sendMessage.cya);
+    return res.redirect(paths.qmSendMessage.cya);
   } catch (e) {
     next(e);
   }
@@ -169,13 +169,13 @@ function postSendMessagePage(req: Request, res: Response, next: NextFunction) {
 function getSendMessageCya(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.session.appeal?.messageDetails || !req.session.appeal?.messageSubject || !req.session.appeal?.isHearingRelated) {
-      return res.redirect(paths.queryManagement.sendMessage.message);
+      return res.redirect(paths.qmSendMessage.message);
     }
     const summaryRows: SummaryRow[] = buildSummaryRows(req);
     return res.render('templates/check-and-send.njk', {
       pageTitle: i18n.pages.checkYourAnswers.title,
-      continuePath: paths.queryManagement.sendMessage.cya,
-      previousPage: paths.queryManagement.sendMessage.message,
+      continuePath: paths.qmSendMessage.cya,
+      previousPage: paths.qmSendMessage.message,
       cancelPath: paths.common.overview,
       noContactUs: true,
       summaryRows
@@ -190,17 +190,17 @@ function buildSummaryRows(req: Request): SummaryRow[] {
     addSummaryRow(
       i18n.pages.sendMessage.subjectLabel,
       [formatTextForCYA(req.session.appeal.messageSubject)],
-      paths.queryManagement.sendMessage.message
+      paths.qmSendMessage.message
     ),
     addSummaryRow(
       i18n.pages.sendMessage.messageLabel,
       [formatTextForCYA(req.session.appeal.messageDetails)],
-      paths.queryManagement.sendMessage.message
+      paths.qmSendMessage.message
     ),
     addSummaryRow(
       i18n.pages.sendMessage.isHearingRelated.label,
       [formatTextForCYA(req.session.appeal.isHearingRelated)],
-      paths.queryManagement.sendMessage.message
+      paths.qmSendMessage.message
     )
   ];
 
@@ -209,13 +209,13 @@ function buildSummaryRows(req: Request): SummaryRow[] {
     summaryRows.push(addSummaryRow(
       i18n.pages.sendMessage.isHearingRelated.dateCya,
       [hearingDate.day, moment.months(Number.parseInt(hearingDate.month, 10) - 1), hearingDate.year],
-      paths.queryManagement.sendMessage.message,
+      paths.qmSendMessage.message,
       Delimiter.SPACE));
   }
 
   if (req.session.appeal?.messageDocs?.length > 0) {
     const evidenceText = req.session.appeal.messageDocs.map((evidence) => evidence.originalname);
-    summaryRows.push(addSummaryRow(i18n.pages.sendMessage.uploadDocsCya, evidenceText, paths.queryManagement.sendMessage.message, Delimiter.BREAK_LINE));
+    summaryRows.push(addSummaryRow(i18n.pages.sendMessage.uploadDocsCya, evidenceText, paths.qmSendMessage.message, Delimiter.BREAK_LINE));
   }
 
   return summaryRows;
@@ -234,7 +234,7 @@ function postSendMessageCya(updateAppealService: UpdateAppealService, documentMa
 
       await postMessageFn(req, specificQmFieldsToAdd, documentManagementService, updateAppealService);
 
-      return res.redirect(paths.queryManagement.sendMessage.confirmation);
+      return res.redirect(paths.qmSendMessage.confirmation);
     } catch (e) {
       next(e);
     }
@@ -258,15 +258,15 @@ function setupMessageListController(middleware: Middleware[], updateAppealServic
   router.get(paths.queryManagement.messageList, middleware, getMessageListPage);
   router.post(paths.queryManagement.messageList, middleware, postMessageListPage);
   router.get(paths.queryManagement.commonQueries, middleware, getCommonQueryPage);
-  router.get(paths.queryManagement.sendMessage.permission, middleware, getSendMessagePermissionPage);
-  router.post(paths.queryManagement.sendMessage.permission, middleware, postSendMessagePermissionPage);
-  router.get(paths.queryManagement.sendMessage.message, middleware, getSendMessagePage);
-  router.post(paths.queryManagement.sendMessage.upload, middleware, uploadEvidence(paths.queryManagement.sendMessage.message));
-  router.get(paths.queryManagement.sendMessage.delete, middleware, deleteEvidence(paths.queryManagement.sendMessage.message));
-  router.post(paths.queryManagement.sendMessage.message, middleware, postSendMessagePage);
-  router.get(paths.queryManagement.sendMessage.cya, middleware, getSendMessageCya);
-  router.post(paths.queryManagement.sendMessage.cya, middleware, postSendMessageCya(updateAppealService, documentManagementService));
-  router.get(paths.queryManagement.sendMessage.confirmation, middleware, getSendMessageConfirmation);
+  router.get(paths.qmSendMessage.permission, middleware, getSendMessagePermissionPage);
+  router.post(paths.qmSendMessage.permission, middleware, postSendMessagePermissionPage);
+  router.get(paths.qmSendMessage.message, middleware, getSendMessagePage);
+  router.post(paths.qmSendMessage.upload, middleware, uploadEvidence(paths.qmSendMessage.message));
+  router.get(paths.qmSendMessage.delete, middleware, deleteEvidence(paths.qmSendMessage.message));
+  router.post(paths.qmSendMessage.message, middleware, postSendMessagePage);
+  router.get(paths.qmSendMessage.cya, middleware, getSendMessageCya);
+  router.post(paths.qmSendMessage.cya, middleware, postSendMessageCya(updateAppealService, documentManagementService));
+  router.get(paths.qmSendMessage.confirmation, middleware, getSendMessageConfirmation);
   return router;
 }
 

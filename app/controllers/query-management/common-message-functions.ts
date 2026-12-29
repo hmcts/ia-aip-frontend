@@ -84,9 +84,9 @@ type MessageType = 'close' | 'followUp';
 function getPathFromType(type: MessageType) {
   switch (type) {
     case 'close':
-      return paths.queryManagement.closeMessage;
+      return paths.qmCloseMessage;
     case 'followUp':
-      return paths.queryManagement.followUpMessage;
+      return paths.qmFollowUpMessage;
     default:
       throw new Error(`Message Type ${type} not supported.`);
   }

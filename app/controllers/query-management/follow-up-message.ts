@@ -18,16 +18,16 @@ import {
 function setupFollowUpMessageController(middleware: Middleware[], updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService): Router {
   const router = Router();
   const type: MessageType = 'followUp';
-  router.get(paths.queryManagement.followUpMessage.permission, middleware, getMessagePermissionPage(type));
-  router.post(paths.queryManagement.followUpMessage.permission, middleware, postMessagePermissionPage(type));
-  router.get(paths.queryManagement.followUpMessage.message, middleware, getMessagePage(type));
+  router.get(paths.qmFollowUpMessage.permission, middleware, getMessagePermissionPage(type));
+  router.post(paths.qmFollowUpMessage.permission, middleware, postMessagePermissionPage(type));
+  router.get(paths.qmFollowUpMessage.message, middleware, getMessagePage(type));
   const messagePath = getPathFromType(type).message;
-  router.post(paths.queryManagement.followUpMessage.upload, middleware, uploadEvidence(messagePath));
-  router.get(paths.queryManagement.followUpMessage.delete, middleware, deleteEvidence(messagePath));
-  router.post(paths.queryManagement.followUpMessage.message, middleware, postMessagePage(type));
-  router.get(paths.queryManagement.followUpMessage.cya, middleware, getMessageCya(type));
-  router.post(paths.queryManagement.followUpMessage.cya, middleware, postMessageCya(type, updateAppealService, documentManagementService));
-  router.get(paths.queryManagement.followUpMessage.confirmation, middleware, getMessageConfirmation);
+  router.post(paths.qmFollowUpMessage.upload, middleware, uploadEvidence(messagePath));
+  router.get(paths.qmFollowUpMessage.delete, middleware, deleteEvidence(messagePath));
+  router.post(paths.qmFollowUpMessage.message, middleware, postMessagePage(type));
+  router.get(paths.qmFollowUpMessage.cya, middleware, getMessageCya(type));
+  router.post(paths.qmFollowUpMessage.cya, middleware, postMessageCya(type, updateAppealService, documentManagementService));
+  router.get(paths.qmFollowUpMessage.confirmation, middleware, getMessageConfirmation);
   return router;
 }
 

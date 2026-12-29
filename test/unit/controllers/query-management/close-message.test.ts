@@ -14,15 +14,15 @@ describe('Close query controller', async () => {
       const routerGetStub: sinon.SinonStub = sandbox.stub(express.Router, 'get');
 
       setupCloseMessageController([], undefined as UpdateAppealService, undefined as DocumentManagementService);
-      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.permission)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.permission)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.message)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.upload)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.delete)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.message)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.cya)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.cya)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.confirmation)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmCloseMessage.permission)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmCloseMessage.permission)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmCloseMessage.message)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmCloseMessage.upload)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmCloseMessage.delete)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmCloseMessage.message)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmCloseMessage.cya)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmCloseMessage.cya)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmCloseMessage.confirmation)).to.equal(true);
       sandbox.restore();
     });
   });

@@ -18,16 +18,16 @@ import {
 function setupCloseMessageController(middleware: Middleware[], updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService): Router {
   const router = Router();
   const type: MessageType = 'close';
-  router.get(paths.queryManagement.closeMessage.permission, middleware, getMessagePermissionPage(type));
-  router.post(paths.queryManagement.closeMessage.permission, middleware, postMessagePermissionPage(type));
-  router.get(paths.queryManagement.closeMessage.message, middleware, getMessagePage(type));
+  router.get(paths.qmCloseMessage.permission, middleware, getMessagePermissionPage(type));
+  router.post(paths.qmCloseMessage.permission, middleware, postMessagePermissionPage(type));
+  router.get(paths.qmCloseMessage.message, middleware, getMessagePage(type));
   const messagePath = getPathFromType(type).message;
-  router.post(paths.queryManagement.closeMessage.upload, middleware, uploadEvidence(messagePath));
-  router.get(paths.queryManagement.closeMessage.delete, middleware, deleteEvidence(messagePath));
-  router.post(paths.queryManagement.closeMessage.message, middleware, postMessagePage(type));
-  router.get(paths.queryManagement.closeMessage.cya, middleware, getMessageCya(type));
-  router.post(paths.queryManagement.closeMessage.cya, middleware, postMessageCya(type, updateAppealService, documentManagementService));
-  router.get(paths.queryManagement.closeMessage.confirmation, middleware, getMessageConfirmation);
+  router.post(paths.qmCloseMessage.upload, middleware, uploadEvidence(messagePath));
+  router.get(paths.qmCloseMessage.delete, middleware, deleteEvidence(messagePath));
+  router.post(paths.qmCloseMessage.message, middleware, postMessagePage(type));
+  router.get(paths.qmCloseMessage.cya, middleware, getMessageCya(type));
+  router.post(paths.qmCloseMessage.cya, middleware, postMessageCya(type, updateAppealService, documentManagementService));
+  router.get(paths.qmCloseMessage.confirmation, middleware, getMessageConfirmation);
   return router;
 }
 

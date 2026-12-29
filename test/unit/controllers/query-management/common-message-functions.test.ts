@@ -866,11 +866,11 @@ describe('Common query functions', () => {
 
   describe('getPathFromType', () => {
     it('close returns correct path', () => {
-      expect(getPathFromType('close')).to.equal(paths.queryManagement.closeMessage);
+      expect(getPathFromType('close')).to.equal(paths.qmCloseMessage);
     });
 
     it('followUp returns correct path', () => {
-      expect(getPathFromType('followUp')).to.equal(paths.queryManagement.followUpMessage);
+      expect(getPathFromType('followUp')).to.equal(paths.qmFollowUpMessage);
     });
 
     it('invalid throws', () => {

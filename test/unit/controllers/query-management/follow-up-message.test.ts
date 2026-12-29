@@ -14,15 +14,15 @@ describe('Follow up query controller', async () => {
       const routerGetStub: sinon.SinonStub = sandbox.stub(express.Router, 'get');
 
       setupFollowUpMessageController([], undefined as UpdateAppealService, undefined as DocumentManagementService);
-      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.permission)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.permission)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.message)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.upload)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.delete)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.message)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.cya)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.cya)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.confirmation)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmFollowUpMessage.permission)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmFollowUpMessage.permission)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmFollowUpMessage.message)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmFollowUpMessage.upload)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmFollowUpMessage.delete)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmFollowUpMessage.message)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmFollowUpMessage.cya)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.qmFollowUpMessage.cya)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.qmFollowUpMessage.confirmation)).to.equal(true);
       sandbox.restore();
     });
   });

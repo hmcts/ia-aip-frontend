@@ -272,7 +272,7 @@ describe('View messages controller', () => {
       expect(req.session.appeal.isHearingRelated).to.be.undefined;
 
       expect(renderStub).to.not.be.called;
-      expect(redirectStub).to.be.calledOnceWith(paths.common.viewMessages);
+      expect(redirectStub).to.be.calledOnceWith(paths.queryManagement.viewMessages);
     });
 
     it('getViewMessagePage renders to page if valid parent query One', () => {
@@ -344,8 +344,8 @@ describe('View messages controller', () => {
       const routerGetStub: sinon.SinonStub = sandbox.stub(express.Router, 'get');
 
       setupViewMessageController([]);
-      expect(routerGetStub.calledWith(paths.common.viewMessages, [], getViewMessagesPage)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.viewMessage, [], getViewMessagePage)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.viewMessages, [], getViewMessagesPage)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.viewMessage, [], getViewMessagePage)).to.equal(true);
     });
   });
 });

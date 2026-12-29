@@ -109,7 +109,7 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
     const idamId: string = req.idam?.userDetails?.uid || '';
     const parentQuery: QmQuery = queries.find(q => q.id === parentQueryId);
     if (!parentQuery) {
-      return res.redirect(paths.common.viewMessages);
+      return res.redirect(paths.queryManagement.viewMessages);
     }
     const childrenQueries: QmQuery[] = getChildrenMessages(queries, parentQuery);
     const latestChildQuery = childrenQueries.length > 0 ? childrenQueries.at(-1) : parentQuery;
@@ -123,12 +123,12 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
     const latestChildStatus = getStatus(childrenQueries, parentQuery);
 
     const renderObj = {
-      previousPage: paths.common.viewMessages,
+      previousPage: paths.queryManagement.viewMessages,
       parentQuery: parentQueryFormatted,
       childrenQueries: childrenQueriesFormatted,
       latestChildStatus: latestChildStatus,
-      followUpPath: getMessagePath(paths.common.followUpMessagePermission, parentQuery.id),
-      closeMessagePath: getMessagePath(paths.common.closeMessage, parentQuery.id)
+      followUpPath: getMessagePath(paths.queryManagement.followUpMessage.permission, parentQuery.id),
+      closeMessagePath: getMessagePath(paths.queryManagement.closeMessage.message, parentQuery.id)
     };
     if (latestChildStatus === MessageStatus.CLOSED) {
       renderObj['closedMessageDate'] = latestChildQueryFormatted.createdOn;
@@ -144,8 +144,8 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
 
 function setupViewMessageController(middleware: Middleware[]): Router {
   const router = Router();
-  router.get(paths.common.viewMessages, middleware, getViewMessagesPage);
-  router.get(paths.common.viewMessage, middleware, getViewMessagePage);
+  router.get(paths.queryManagement.viewMessages, middleware, getViewMessagesPage);
+  router.get(paths.queryManagement.viewMessage, middleware, getViewMessagePage);
   return router;
 }
 

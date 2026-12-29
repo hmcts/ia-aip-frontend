@@ -28,7 +28,7 @@
       text: i18n.pages.messageList.customMessage
     }), options) %}
 
-  <form action="{{ paths.common.messageList }}" method="post">
+  <form action="{{ paths.queryManagement.messageList }}" method="post">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
     {{ govukRadios({
       idPrefix: "query",

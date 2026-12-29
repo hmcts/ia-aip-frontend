@@ -1140,7 +1140,7 @@
     },
     "overviewPage": {
       "title": "Your appeal overview",
-      "messageBannerHtml": "A new message is available to respond to in <a href='{{ paths.common.viewMessages }}' class='govuk-link'>view messages</a>.",
+      "messageBannerHtml": "A new message is available to respond to in <a href='{{ paths.queryManagement.viewMessages }}' class='govuk-link'>view messages</a>.",
       "contactUs": "Contact us for help",
       "messageList": "Send a message",
       "viewMessages": "View messages",
@@ -3694,15 +3694,17 @@
       "uploadDocsCya": "Supporting documents",
       "uploadDocsLabel": "<b>Upload documents (optional)</b>",
       "uploadDocsHintOne": "Only upload documents related to your message.",
-      "uploadDocsHintTwo": "To upload documents to progress your claim, use the appropriate upload options."
+      "uploadDocsHintTwo": "To upload documents to progress your claim, use the appropriate upload options.",
+      "confirmation": {
+        "title": "Your message has been sent to the Tribunal",
+        "whatNextListItems": [
+          "The Tribunal will review your message.",
+          "You will receive a notification when the Tribunal has responded."
+        ]
+      }
     },
-    "followUpMessageTitle": "Follow-up message",
-    "sendMessageConfirmation": {
-      "title": "Your message has been sent to the Tribunal",
-      "whatNextListItems": [
-        "The Tribunal will review your message.",
-        "You will receive a notification when the Tribunal has responded."
-      ]
+    "followUpMessage": {
+      "title": "Follow-up message"
     },
     "viewMessages": {
       "title": "View messages",

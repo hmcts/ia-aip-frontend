@@ -24,8 +24,8 @@ function getFollowUpPermissionPage(req: Request, res: Response, next: NextFuncti
   try {
     const parentId = req.params['id'];
     return res.render('query-management/send-message-permission.njk', {
-      previousPage: getMessagePath(paths.common.viewMessage, parentId),
-      formAction: getMessagePath(paths.common.followUpMessagePermission, parentId),
+      previousPage: getMessagePath(paths.queryManagement.viewMessage, parentId),
+      formAction: getMessagePath(paths.queryManagement.followUpMessage.permission, parentId),
     });
   } catch (e) {
     next(e);
@@ -38,14 +38,14 @@ function postFollowUpPermissionPage(req: Request, res: Response, next: NextFunct
     const validation = statementValidation(req.body, i18n.validationErrors.sendMessagePermissionStatement);
     if (validation) {
       return res.render('query-management/send-message-permission.njk', {
-        previousPage: getMessagePath(paths.common.viewMessage, parentId),
-        formAction: getMessagePath(paths.common.followUpMessagePermission, parentId),
+        previousPage: getMessagePath(paths.queryManagement.viewMessage, parentId),
+        formAction: getMessagePath(paths.queryManagement.followUpMessage.permission, parentId),
         error: validation,
         errorList: Object.values(validation)
       });
     }
 
-    return res.redirect(getMessagePath(paths.common.followUpMessage, parentId));
+    return res.redirect(getMessagePath(paths.queryManagement.followUpMessage.message, parentId));
   } catch (error) {
     next(error);
   }
@@ -57,15 +57,15 @@ function getFollowUpPage(req: Request, res: Response, next: NextFunction) {
     const errCode: string = req?.query['errorCode'] as string;
     const errors = { 'file-upload': createStructuredError('file-upload', getFileUploadError(errCode)) };
     return res.render('query-management/send-message.njk', {
-      previousPage: getMessagePath(paths.common.followUpMessagePermission, parentId),
-      title: i18n.pages.followUpMessageTitle,
+      previousPage: getMessagePath(paths.queryManagement.followUpMessage.permission, parentId),
+      title: i18n.pages.followUpMessage.title,
       hasSubject: false,
       details: req.session.appeal?.messageDetails,
-      evidenceUploadAction: getMessagePath(paths.common.followUpMessageUpload, parentId),
+      evidenceUploadAction: getMessagePath(paths.queryManagement.followUpMessage.upload, parentId),
       evidences: req.session.appeal?.messageDocs || [],
-      evidenceCTA: getMessagePath(paths.common.followUpMessageDelete, parentId),
+      evidenceCTA: getMessagePath(paths.queryManagement.followUpMessage.delete, parentId),
       shouldAskAboutHearing: false,
-      formAction: getMessagePath(paths.common.followUpMessage, parentId),
+      formAction: getMessagePath(paths.queryManagement.followUpMessage.message, parentId),
       errors: errCode ? errors : undefined,
       errorList: errCode ? Object.values(errors) : undefined
     });
@@ -81,20 +81,20 @@ function postFollowUpPage(req: Request, res: Response, next: NextFunction) {
     const validation: ValidationErrors = followUpMessageValidation(req.body);
     if (validation) {
       return res.render('query-management/send-message.njk', {
-        previousPage: getMessagePath(paths.common.followUpMessagePermission, parentId),
-        title: i18n.pages.followUpMessageTitle,
+        previousPage: getMessagePath(paths.queryManagement.followUpMessage.permission, parentId),
+        title: i18n.pages.followUpMessage.title,
         hasSubject: false,
         details: req.body?.[i18n.pages.sendMessage.messageId],
-        evidenceUploadAction: getMessagePath(paths.common.followUpMessageUpload, parentId),
+        evidenceUploadAction: getMessagePath(paths.queryManagement.followUpMessage.upload, parentId),
         evidences: req.session.appeal?.messageDocs || [],
-        evidenceCTA: getMessagePath(paths.common.followUpMessageDelete, parentId),
+        evidenceCTA: getMessagePath(paths.queryManagement.followUpMessage.delete, parentId),
         shouldAskAboutHearing: false,
-        formAction: getMessagePath(paths.common.followUpMessage, parentId),
+        formAction: getMessagePath(paths.queryManagement.followUpMessage.message, parentId),
         errors: validation,
         errorList: Object.values(validation)
       });
     }
-    return res.redirect(getMessagePath(paths.common.followUpMessageCya, parentId));
+    return res.redirect(getMessagePath(paths.queryManagement.followUpMessage.cya, parentId));
   } catch (e) {
     next(e);
   }
@@ -104,14 +104,14 @@ function getFollowUpCya(req: Request, res: Response, next: NextFunction) {
   try {
     const parentId = req.params['id'];
     if (!req.session.appeal?.messageDetails) {
-      return res.redirect(getMessagePath(paths.common.followUpMessage, parentId));
+      return res.redirect(getMessagePath(paths.queryManagement.followUpMessage.message, parentId));
     }
     const summaryRows: SummaryRow[] = buildSummaryRows(req);
     return res.render('templates/check-and-send.njk', {
       pageTitle: i18n.pages.checkYourAnswers.title,
-      continuePath: getMessagePath(paths.common.followUpMessageCya, parentId),
-      previousPage: getMessagePath(paths.common.followUpMessage, parentId),
-      cancelPath: getMessagePath(paths.common.viewMessage, parentId),
+      continuePath: getMessagePath(paths.queryManagement.followUpMessage.cya, parentId),
+      previousPage: getMessagePath(paths.queryManagement.followUpMessage.message, parentId),
+      cancelPath: getMessagePath(paths.queryManagement.viewMessage, parentId),
       noContactUs: true,
       summaryRows
     });
@@ -122,7 +122,7 @@ function getFollowUpCya(req: Request, res: Response, next: NextFunction) {
 
 function buildSummaryRows(req: Request): SummaryRow[] {
   const parentId = req.params['id'];
-  const followUpMessagePath = getMessagePath(paths.common.followUpMessage, parentId);
+  const followUpMessagePath = getMessagePath(paths.queryManagement.followUpMessage.message, parentId);
   const summaryRows: SummaryRow[] = [
     addSummaryRow(
       i18n.pages.sendMessage.messageLabel,
@@ -149,7 +149,7 @@ function postFollowUpCya(updateAppealService: UpdateAppealService, documentManag
 
       await postMessageFn(req, specificQmFieldsToAdd, documentManagementService, updateAppealService);
 
-      return res.redirect(getMessagePath(paths.common.followUpMessageConfirmation, parentId));
+      return res.redirect(getMessagePath(paths.queryManagement.followUpMessage.confirmation, parentId));
     } catch (e) {
       next(e);
     }
@@ -159,8 +159,8 @@ function postFollowUpCya(updateAppealService: UpdateAppealService, documentManag
 function getFollowUpConfirmation(req: Request, res: Response, next: NextFunction) {
   try {
     return res.render('templates/confirmation-page.njk', {
-      title: i18n.pages.sendMessageConfirmation.title,
-      whatNextListItems: i18n.pages.sendMessageConfirmation.whatNextListItems,
+      title: i18n.pages.sendMessage.confirmation.title,
+      whatNextListItems: i18n.pages.sendMessage.confirmation.whatNextListItems,
       date: addDaysToDate(10)
     });
   } catch (e) {
@@ -170,15 +170,15 @@ function getFollowUpConfirmation(req: Request, res: Response, next: NextFunction
 
 function setupFollowUpMessageController(middleware: Middleware[], updateAppealService: UpdateAppealService, documentManagementService: DocumentManagementService): Router {
   const router = Router();
-  router.get(paths.common.followUpMessagePermission, middleware, getFollowUpPermissionPage);
-  router.post(paths.common.followUpMessagePermission, middleware, postFollowUpPermissionPage);
-  router.get(paths.common.followUpMessage, middleware, getFollowUpPage);
-  router.post(paths.common.followUpMessageUpload, middleware, uploadEvidence(paths.common.followUpMessage));
-  router.get(paths.common.followUpMessageDelete, middleware, deleteEvidence(paths.common.followUpMessage));
-  router.post(paths.common.followUpMessage, middleware, postFollowUpPage);
-  router.get(paths.common.followUpMessageCya, middleware, getFollowUpCya);
-  router.post(paths.common.followUpMessageCya, middleware, postFollowUpCya(updateAppealService, documentManagementService));
-  router.get(paths.common.followUpMessageConfirmation, middleware, getFollowUpConfirmation);
+  router.get(paths.queryManagement.followUpMessage.permission, middleware, getFollowUpPermissionPage);
+  router.post(paths.queryManagement.followUpMessage.permission, middleware, postFollowUpPermissionPage);
+  router.get(paths.queryManagement.followUpMessage.message, middleware, getFollowUpPage);
+  router.post(paths.queryManagement.followUpMessage.upload, middleware, uploadEvidence(paths.queryManagement.followUpMessage.message));
+  router.get(paths.queryManagement.followUpMessage.delete, middleware, deleteEvidence(paths.queryManagement.followUpMessage.message));
+  router.post(paths.queryManagement.followUpMessage.message, middleware, postFollowUpPage);
+  router.get(paths.queryManagement.followUpMessage.cya, middleware, getFollowUpCya);
+  router.post(paths.queryManagement.followUpMessage.cya, middleware, postFollowUpCya(updateAppealService, documentManagementService));
+  router.get(paths.queryManagement.followUpMessage.confirmation, middleware, getFollowUpConfirmation);
   return router;
 }
 

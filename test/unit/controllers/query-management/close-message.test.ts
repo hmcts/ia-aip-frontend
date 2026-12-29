@@ -69,7 +69,7 @@ describe('Close query controller', () => {
 
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: '/view-message/1234',
+          previousPage: '/close-message-permission/1234',
           title: i18n.pages.closeMessage.title,
           customHint: i18n.pages.closeMessage.help,
           customLabel: i18n.pages.closeMessage.desc,
@@ -100,7 +100,7 @@ describe('Close query controller', () => {
       const error = buildExpectedError('file-upload', i18n.validationErrors.fileUpload.noFileSelected);
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: '/view-message/1234',
+          previousPage: '/close-message-permission/1234',
           title: i18n.pages.closeMessage.title,
           customHint: i18n.pages.closeMessage.help,
           customLabel: i18n.pages.closeMessage.desc,
@@ -132,7 +132,7 @@ describe('Close query controller', () => {
       const detailsError = buildExpectedRequiredError('messageDetails');
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
-          previousPage: '/view-message/1234',
+          previousPage: '/close-message-permission/1234',
           title: i18n.pages.closeMessage.title,
           customHint: i18n.pages.closeMessage.help,
           customLabel: i18n.pages.closeMessage.desc,
@@ -297,8 +297,8 @@ describe('Close query controller', () => {
       getCloseMessageConfirmation(req as Request, res as Response, next);
 
       expectRenderedCalledOnceWithArgs(renderStub, 'templates/confirmation-page.njk', {
-        title: i18n.pages.sendMessageConfirmation.title,
-        whatNextListItems: i18n.pages.sendMessageConfirmation.whatNextListItems,
+        title: i18n.pages.sendMessage.confirmation.title,
+        whatNextListItems: i18n.pages.sendMessage.confirmation.whatNextListItems,
         date: '25 June 2025'
       });
 
@@ -321,13 +321,13 @@ describe('Close query controller', () => {
       const routerGetStub: sinon.SinonStub = sandbox.stub(express.Router, 'get');
 
       setupCloseMessageController([], updateAppealService as UpdateAppealService, documentManagementService as DocumentManagementService);
-      expect(routerGetStub.calledWith(paths.common.closeMessage)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.closeMessageUpload)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.closeMessageDelete)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.closeMessage)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.closeMessageCya)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.closeMessageCya)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.closeMessageConfirmation)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.message)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.upload)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.delete)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.message)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.cya)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.closeMessage.cya)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.closeMessage.confirmation)).to.equal(true);
     });
   });
 

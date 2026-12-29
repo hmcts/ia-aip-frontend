@@ -126,7 +126,7 @@ describe('Follow-up message controller', () => {
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
           previousPage: '/follow-up-message-permission/1234',
-          title: i18n.pages.followUpMessageTitle,
+          title: i18n.pages.followUpMessage.title,
           hasSubject: false,
           details: undefined,
           evidenceUploadAction: '/follow-up-message/upload/1234',
@@ -155,7 +155,7 @@ describe('Follow-up message controller', () => {
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
           previousPage: '/follow-up-message-permission/1234',
-          title: i18n.pages.followUpMessageTitle,
+          title: i18n.pages.followUpMessage.title,
           hasSubject: false,
           details: 'someDetails',
           evidenceUploadAction: '/follow-up-message/upload/1234',
@@ -185,7 +185,7 @@ describe('Follow-up message controller', () => {
       expectRenderedCalledOnceWithArgs(renderStub, 'query-management/send-message.njk',
         {
           previousPage: '/follow-up-message-permission/1234',
-          title: i18n.pages.followUpMessageTitle,
+          title: i18n.pages.followUpMessage.title,
           hasSubject: false,
           details: undefined,
           evidenceUploadAction: '/follow-up-message/upload/1234',
@@ -346,8 +346,8 @@ describe('Follow-up message controller', () => {
       getFollowUpConfirmation(req as Request, res as Response, next);
 
       expectRenderedCalledOnceWithArgs(renderStub, 'templates/confirmation-page.njk', {
-        title: i18n.pages.sendMessageConfirmation.title,
-        whatNextListItems: i18n.pages.sendMessageConfirmation.whatNextListItems,
+        title: i18n.pages.sendMessage.confirmation.title,
+        whatNextListItems: i18n.pages.sendMessage.confirmation.whatNextListItems,
         date: '25 June 2025'
       });
 
@@ -370,15 +370,15 @@ describe('Follow-up message controller', () => {
       const routerGetStub: sinon.SinonStub = sandbox.stub(express.Router, 'get');
 
       setupFollowUpMessageController([], updateAppealService as UpdateAppealService, documentManagementService as DocumentManagementService);
-      expect(routerGetStub.calledWith(paths.common.followUpMessagePermission)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.followUpMessagePermission)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.followUpMessage)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.followUpMessageUpload)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.followUpMessageDelete)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.followUpMessage)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.followUpMessageCya)).to.equal(true);
-      expect(routerPostStub.calledWith(paths.common.followUpMessageCya)).to.equal(true);
-      expect(routerGetStub.calledWith(paths.common.followUpMessageConfirmation)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.permission)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.permission)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.message)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.upload)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.delete)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.message)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.cya)).to.equal(true);
+      expect(routerPostStub.calledWith(paths.queryManagement.followUpMessage.cya)).to.equal(true);
+      expect(routerGetStub.calledWith(paths.queryManagement.followUpMessage.confirmation)).to.equal(true);
     });
   });
 

@@ -127,7 +127,6 @@ function getViewMessagePage(req: Request, res: Response, next: NextFunction) {
       parentQuery: parentQueryFormatted,
       childrenQueries: childrenQueriesFormatted,
       latestChildStatus: latestChildStatus,
-      includeFollowUp: true,
       followUpPath: getMessagePath(paths.common.followUpMessagePermission, parentQuery.id),
       closeMessagePath: getMessagePath(paths.common.closeMessage, parentQuery.id)
     };

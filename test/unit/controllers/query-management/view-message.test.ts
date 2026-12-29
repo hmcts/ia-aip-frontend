@@ -286,7 +286,6 @@ describe('View messages controller', () => {
         'closeMessagePath': '/close-message/' + queryOne.id,
         'closedMessageDate': '02 March 2030',
         'followUpPath': '/follow-up-message-permission/' + queryOne.id,
-        'includeFollowUp': true,
         'latestChildStatus': 'Closed',
         'parentQuery': formatQueryForView(queryOne, 'citizenIdamUid'),
         'previousPage': '/view-messages'
@@ -304,7 +303,6 @@ describe('View messages controller', () => {
         'closeMessagePath': '/close-message/' + queryTwo.id,
         'closedMessageDate': '02 March 2030',
         'followUpPath': '/follow-up-message-permission/' + queryTwo.id,
-        'includeFollowUp': true,
         'latestChildStatus': 'Closed',
         'parentQuery': formatQueryForView(queryTwo, 'citizenIdamUid'),
         'previousPage': '/view-messages'
@@ -322,7 +320,6 @@ describe('View messages controller', () => {
         'responseByDate': '11 February 2026',
         'closeMessagePath': '/close-message/' + queryThree.id,
         'followUpPath': '/follow-up-message-permission/' + queryThree.id,
-        'includeFollowUp': true,
         'latestChildStatus': 'Awaiting response',
         'parentQuery': formatQueryForView(queryThree, 'citizenIdamUid'),
         'previousPage': '/view-messages'

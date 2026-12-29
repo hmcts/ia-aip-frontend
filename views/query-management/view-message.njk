@@ -82,13 +82,11 @@
     <h2 class="govuk-heading-m">{{ i18n.pages.viewMessage.responded.heading }}</h2>
     <p class="govuk-body">{{ i18n.pages.viewMessage.responded.text }}</p>
     <p class="govuk-body">{{ i18n.pages.viewMessage.responded.text2 }}</p>
-    {% if includeFollowUp %}
-      {{ govukButton({
-        text: i18n.pages.viewMessage.followUpButton,
-        href: followUpPath,
-        classes: "govuk-button--secondary"
-      }) }}
-    {% endif %}
+    {{ govukButton({
+      text: i18n.pages.viewMessage.followUpButton,
+      href: followUpPath,
+      classes: "govuk-button--secondary"
+    }) }}
     {{ govukButton({
       text: i18n.pages.viewMessage.closeMessageButton,
       href: closeMessagePath,

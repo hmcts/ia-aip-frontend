@@ -28,6 +28,9 @@
           {% endfor %}
 
           {{ govukTable({
+            id: '#queryTable',
+            caption: i18n.pages.viewMessages.queryHeading,
+            captionClasses: "govuk-table__caption--m",
             firstCellIsHeader: false,
             head: [
               { text: i18n.pages.viewMessages.th.subject },
@@ -39,8 +42,42 @@
             ],
             rows: queryRows
           }) }}
+        {% endif %}
 
-        {% else %}
+        {% if outgoingComms|length > 0 %}
+          {% set queryRows = [] %}
+
+          {% for query in outgoingComms %}
+            {% set queryRows = (queryRows.push(
+              [
+                { html: '<a href="/view-message/' + query.id + '" class="govuk-link">' + query.subject + '</a>' },
+                { text: query.createdBy or '' },
+                { text: query.createdOn or '' },
+                { text: query.updatedBy or '' },
+                { text: query.updatedOn or '' },
+                { text: query.status or '' }
+              ]
+            ), queryRows) %}
+          {% endfor %}
+
+          {{ govukTable({
+            id: '#outgoingCommsTable',
+            caption: i18n.pages.viewMessages.outgoingCommsHeading,
+            captionClasses: "govuk-table__caption--m",
+            firstCellIsHeader: false,
+            head: [
+              { text: i18n.pages.viewMessages.th.subject },
+              { text: i18n.pages.viewMessages.th.sentBy },
+              { text: i18n.pages.viewMessages.th.sentOn },
+              { text: i18n.pages.viewMessages.th.updatedBy },
+              { text: i18n.pages.viewMessages.th.updatedOn },
+              { text: i18n.pages.viewMessages.th.status }
+            ],
+            rows: queryRows
+          }) }}
+        {% endif %}
+
+        {% if citizenQueries|length === 0 and outgoingComms|length === 0 %}
           <p>No queries have been sent.</p>
         {% endif %}
     </div>

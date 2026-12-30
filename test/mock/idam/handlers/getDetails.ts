@@ -69,6 +69,7 @@ export const emailToUserId: Record<string, string> = {
   'submitHearingRequirementsAccessNeedsCompletedWithNlrAttending@example.com': '69',
   'submitHearingRequirementsAccessNeedsCompletedWithNoActiveNlr@example.com': '70',
   'appealWithQueries@example.com': '71',
+  'appealWithOutgoingComms@example.com': '72',
   'multiple-appeals@example.com': '100',
   'multiple-appeals-nlr@example.com': '101',
   'setupcase@example.com': '999'

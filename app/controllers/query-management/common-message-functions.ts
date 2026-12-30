@@ -79,7 +79,7 @@ function getNameFromId(query: QmQuery, idamId: string) {
   }
 }
 
-type MessageType = 'close' | 'followUp';
+type MessageType = 'close' | 'followUp' | 'respond';
 
 function getPathFromType(type: MessageType) {
   switch (type) {
@@ -87,6 +87,8 @@ function getPathFromType(type: MessageType) {
       return paths.qmCloseMessage;
     case 'followUp':
       return paths.qmFollowUpMessage;
+    case 'respond':
+      return paths.qmRespondMessage;
     default:
       throw new Error(`Message Type ${type} not supported.`);
   }
@@ -135,9 +137,36 @@ function getMessagePageContentFromType(type: MessageType) {
       return i18n.pages.closeMessage;
     case 'followUp':
       return i18n.pages.followUpMessage;
+    case 'respond':
+      return i18n.pages.respondMessage;
     default:
       throw new Error(`Message Type ${type} not supported.`);
   }
+}
+
+function getMessagePageRenderObj(messagePath: any, parentId: string, content: any, req: Request,
+                                 errors: ValidationErrors, errorList: ValidationError[], type: MessageType) {
+  const renderObj = {
+    previousPage: getMessagePath(messagePath.permission, parentId),
+    title: content.title,
+    hasSubject: false,
+    details: req.session.appeal?.messageDetails,
+    evidenceUploadAction: getMessagePath(messagePath.upload, parentId),
+    evidences: req.session.appeal?.messageDocs || [],
+    evidenceCTA: getMessagePath(messagePath.delete, parentId),
+    shouldAskAboutHearing: false,
+    formAction: getMessagePath(messagePath.message, parentId),
+    errors: errors,
+    errorList: errorList
+  };
+  if (type === 'close') {
+    renderObj['customHint'] = i18n.pages.closeMessage.help;
+    renderObj['customLabel'] = i18n.pages.closeMessage.desc;
+  } else if (type === 'respond') {
+    renderObj['customHint'] = i18n.pages.respondMessage.help;
+    renderObj['customLabel'] = i18n.pages.respondMessage.desc;
+  }
+  return renderObj;
 }
 
 function getMessagePage(type: MessageType) {
@@ -147,24 +176,11 @@ function getMessagePage(type: MessageType) {
     try {
       const parentId = req.params['id'];
       const errCode: string = req?.query['errorCode'] as string;
-      const errors = { 'file-upload': createStructuredError('file-upload', getFileUploadError(errCode)) };
-      const renderObj = {
-        previousPage: getMessagePath(messagePath.permission, parentId),
-        title: content.title,
-        hasSubject: false,
-        details: req.session.appeal?.messageDetails,
-        evidenceUploadAction: getMessagePath(messagePath.upload, parentId),
-        evidences: req.session.appeal?.messageDocs || [],
-        evidenceCTA: getMessagePath(messagePath.delete, parentId),
-        shouldAskAboutHearing: false,
-        formAction: getMessagePath(messagePath.message, parentId),
-        errors: errCode ? errors : undefined,
-        errorList: errCode ? Object.values(errors) : undefined
-      };
-      if (type === 'close') {
-        renderObj['customHint'] = i18n.pages.closeMessage.help;
-        renderObj['customLabel'] = i18n.pages.closeMessage.desc;
-      }
+      const structuredErrors: ValidationErrors = { 'file-upload': createStructuredError('file-upload', getFileUploadError(errCode)) };
+      const errors: ValidationErrors = errCode ? structuredErrors : undefined;
+      const errorList: ValidationError[] = errCode ? Object.values(structuredErrors) : undefined;
+      const renderObj = getMessagePageRenderObj(messagePath, parentId,
+        content, req, errors, errorList, type);
       return res.render('query-management/send-message.njk', renderObj);
     } catch (e) {
       next(e);
@@ -181,23 +197,9 @@ function postMessagePage(type: MessageType) {
       const parentId = req.params['id'];
       const validation: ValidationErrors = followUpMessageValidation(req.body);
       if (validation) {
-        const renderObj = {
-          previousPage: getMessagePath(messagePath.permission, parentId),
-          title: content.title,
-          hasSubject: false,
-          details: req.body?.[i18n.pages.sendMessage.messageId],
-          evidenceUploadAction: getMessagePath(messagePath.upload, parentId),
-          evidences: req.session.appeal?.messageDocs || [],
-          evidenceCTA: getMessagePath(messagePath.delete, parentId),
-          shouldAskAboutHearing: false,
-          formAction: getMessagePath(messagePath.message, parentId),
-          errors: validation,
-          errorList: Object.values(validation)
-        };
-        if (type === 'close') {
-          renderObj['customHint'] = i18n.pages.closeMessage.help;
-          renderObj['customLabel'] = i18n.pages.closeMessage.desc;
-        }
+        const errorList = Object.values(validation);
+        const renderObj = getMessagePageRenderObj(messagePath, parentId,
+          content, req, validation, errorList, type);
         return res.render('query-management/send-message.njk', renderObj);
       }
       return res.redirect(getMessagePath(messagePath.cya, parentId));

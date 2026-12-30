@@ -248,7 +248,8 @@ function hasNewMessage(appeal: Appeal): boolean {
   return queries.some(qmQuery => {
     if (!qmQuery.parentId) {
       const childQuery = getChildMessage(queries, qmQuery);
-      return getStatus(queries, qmQuery) === MessageStatus.TRIBUNAL_RESPONDED
+      const isOutgoingComm: boolean = qmQuery.isHmctsStaff === 'Yes';
+      return [MessageStatus.TRIBUNAL_RESPONDED, MessageStatus.AWAITING_CITIZEN_RESPONSE].includes(getStatus(queries, qmQuery, isOutgoingComm))
         && childQuery.isClosed !== 'Yes';
     } else {
       return false;

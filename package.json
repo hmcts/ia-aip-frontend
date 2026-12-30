@@ -7,6 +7,7 @@
     "start": "cross-env NODE_PATH=. node build/main.js",
     "build": "webpack --config webpack/webpack.prod.js",
     "dev": "yarn genCert && cross-env NODE_ENV=development DEFAULT_LAUNCH_DARKLY_FLAG=false nodemon app/server.ts",
+    "local-mock": "nodemon test/mock/local-mock-server.ts",
     "get-aat-dev-variables": "zsh scripts/get-aat-dev-variables.sh",
     "get-preview-dev-variables": "zsh scripts/get-preview-case-api-dev-variables.sh $PR_NUMBER",
     "start:aat": "yarn build && cross-env $(cat aat.env | xargs) NODE_PATH=. NODE_ENV=aatDevelopment NODE_OPTIONS=--openssl-legacy-provider node build/main.js",

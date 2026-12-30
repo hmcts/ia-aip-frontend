@@ -1535,43 +1535,82 @@ describe('Confirmation Page Controller', () => {
       expect(hasNewMessage(appeal)).to.equal(false);
     });
 
-    it('returns false when queries are not respond', () => {
+    it('returns false when queries have parentId but odd message thread not outgoing comms', () => {
       const appeal: Partial<Appeal> = {
         qmLegalRepresentativeQueries: {
           caseMessages: [
-            { id: 'NewQuery' },
-            { id: 'HMCTS' },
-            { id: 'Followup'  }
+            { id: '1' },
+            { id: '2', parentId: '1' },
+            { id: '3', parentId: '1'  }
           ]
         }
       } as Partial<Appeal>;
       expect(hasNewMessage(appeal as Appeal)).to.equal(false);
     });
 
-    it('returns false when queries are respond but are closed', () => {
-      const appeal: Appeal = {
+    it('returns true when queries have parentId with even message thread count not outgoing comms', () => {
+      const appeal: Partial<Appeal> = {
         qmLegalRepresentativeQueries: {
           caseMessages: [
-            { id: 'NewQuery' },
-            { id: 'HMCTS' },
-            { id: 'Respond', parentId: 'NewQuery', isClosed: 'Yes' }
+            { id: '1' },
+            { id: '2', parentId: '1' },
+            { id: '3'  }
           ]
         }
-      } as Appeal;
-      expect(hasNewMessage(appeal)).to.equal(false);
+      } as Partial<Appeal>;
+      expect(hasNewMessage(appeal as Appeal)).to.equal(true);
     });
 
-    it('returns true when queries are respond and not closed', () => {
-      const appeal: Appeal = {
+    it('returns false when queries are respond but are closed', () => {
+      const appeal: Partial<Appeal> = {
         qmLegalRepresentativeQueries: {
           caseMessages: [
-            { id: 'NewQuery' },
-            { id: 'HMCTS' },
-            { id: 'Respond', parentId: 'NewQuery', isClosed: 'No' }
+            { id: '1' },
+            { id: '2', parentId: '1', isClosed: 'Yes' },
+            { id: '3'  }
           ]
         }
-      } as Appeal;
-      expect(hasNewMessage(appeal)).to.equal(true);
+      } as Partial<Appeal>;
+      expect(hasNewMessage(appeal as Appeal)).to.equal(false);
+    });
+
+    it('returns false when queries have parentId but even message thread outgoing comms', () => {
+      const appeal: Partial<Appeal> = {
+        qmLegalRepresentativeQueries: {
+          caseMessages: [
+            { id: '1', isHmctsStaff: 'Yes' },
+            { id: '2', parentId: '1' },
+            { id: '3'  }
+          ]
+        }
+      } as Partial<Appeal>;
+      expect(hasNewMessage(appeal as Appeal)).to.equal(false);
+    });
+
+    it('returns true when queries have parentId with odd message thread count outgoing comms', () => {
+      const appeal: Partial<Appeal> = {
+        qmLegalRepresentativeQueries: {
+          caseMessages: [
+            { id: '1', isHmctsStaff: 'Yes' },
+            { id: '2', parentId: '1' },
+            { id: '3', parentId: '1' }
+          ]
+        }
+      } as Partial<Appeal>;
+      expect(hasNewMessage(appeal as Appeal)).to.equal(true);
+    });
+
+    it('returns false when queries have parentId with odd message thread count outgoing comms but closed', () => {
+      const appeal: Partial<Appeal> = {
+        qmLegalRepresentativeQueries: {
+          caseMessages: [
+            { id: '1', isHmctsStaff: 'Yes' },
+            { id: '2', parentId: '1' },
+            { id: '3', parentId: '1', isClosed: 'Yes' }
+          ]
+        }
+      } as Partial<Appeal>;
+      expect(hasNewMessage(appeal as Appeal)).to.equal(false);
     });
   });
 });

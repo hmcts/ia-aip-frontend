@@ -367,6 +367,14 @@ const paths = {
     cya: '/close-message/confirm/:id',
     confirmation: '/close-message/confirmation/:id',
   },
+  qmRespondMessage: {
+    permission: '/respond-message-permission/:id',
+    message: '/respond-message/:id',
+    upload: '/respond-message/upload/:id',
+    delete: '/respond-message/delete/:id',
+    cya: '/respond-message/confirm/:id',
+    confirmation: '/respond-message/confirmation/:id',
+  },
   nonLegalRep: {
     // Non Legal Rep endpoints
     addNonLegalRep: '/add-non-legal-rep',

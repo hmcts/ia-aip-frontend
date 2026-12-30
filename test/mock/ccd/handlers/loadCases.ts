@@ -67,6 +67,7 @@ const usersToCaseData: Record<string, any[]> = {
   '69': [mockData.submitHearingRequirementsAccessNeedsCompletedNlrAttending],
   '70': [mockData.submitHearingRequirementsAccessNeedsCompletedNoActiveNlr],
   '71': [mockData.appealSubmittedWithQueries],
+  '72': [mockData.appealSubmittedWithOutgoingComms],
   '1001': [mockData.multipleAppealCase1001],
   '1002': [mockData.multipleAppealCase1002],
   '1003': [mockData.multipleAppealCase1003],

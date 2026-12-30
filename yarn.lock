@@ -4672,7 +4672,7 @@ __metadata:
   linkType: hard
 
 "axios@npm:^1.20.0":
-  version: 1.20.0
+  version: 1.22.0
   resolution: "axios@npm:1.20.0"
   dependencies:
     follow-redirects: "npm:^1.16.0"
@@ -12540,7 +12540,7 @@ __metadata:
   linkType: hard
 
 "parse5@npm:^8.0.1":
-  version: 8.1.0
+  version: 8.1.1
   resolution: "parse5@npm:8.1.0"
   dependencies:
     entities: "npm:^9.0.0"
@@ -15040,7 +15040,7 @@ __metadata:
   linkType: hard
 
 "tar@npm:^8.0.2":
-  version: 8.1.9
+  version: 8.2.3
   resolution: "tar@npm:8.1.9"
   checksum: 10/79a84535f1b7d84bcae0575194b04d24e46529fc002488c95b347e996929d1c23cca76995382c3f001652327ed48a9bb90bb0bf5527dfb382da89a9ff69185a7
   languageName: node

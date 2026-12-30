@@ -263,5 +263,5 @@ Feature: Query management outgoing comms
 
     When I click "View messages" link
     Then I see "View messages" in title
-    And I should see "Messages from Tribunal" table row 4 have status "Awaiting response to closure request"
+    And I should see "Messages from the Tribunal" table row 4 have status "Awaiting response to closure request"
 

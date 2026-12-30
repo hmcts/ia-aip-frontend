@@ -28,6 +28,9 @@
           {% endfor %}
 
           {{ govukTable({
+            id: '#queryTable',
+            caption: i18n.pages.viewMessages.queryHeading,
+            captionClasses: "govuk-table__caption--m",
             firstCellIsHeader: false,
             head: [
               { text: i18n.pages.viewMessages.th.subject },
@@ -58,6 +61,9 @@
           {% endfor %}
 
           {{ govukTable({
+            id: '#outgoingCommsTable',
+            caption: i18n.pages.viewMessages.outgoingCommsHeading,
+            captionClasses: "govuk-table__caption--m",
             firstCellIsHeader: false,
             head: [
               { text: i18n.pages.viewMessages.th.subject },

@@ -11,27 +11,30 @@ Feature: Query management
     When I click "View messages" link
     Then I see "View messages" in title
     And I should not see the new message banner
-    And I should see the queries table with 5 queries
-    And I should see row 1 with values "Some unresponded message subject", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
-    And I should see row 2 with values "Query that has been closed", "You", "11 November 2026", "The Tribunal", "11 November 2026", "Closed"
-    And I should see row 3 with values "Query from old representative that has been responded to", "Previous representative", "11 November 2026", "The Tribunal", "11 November 2026", "Tribunal has responded"
-    And I should see row 4 with values "Query that has been followed up", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
-    And I should see row 5 with values "Query that has been requested to close", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response to closure request"
+    And I should see the table with caption "Messages from you" with 5 rows
+    And I should see "Messages from you" table row 1 with values "Some unresponded message subject", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
+    And I should see "Messages from you" table row 2 with values "Query that has been closed", "You", "11 November 2026", "The Tribunal", "11 November 2026", "Closed"
+    And I should see "Messages from you" table row 3 with values "Query from old representative that has been responded to", "Previous representative", "11 November 2026", "The Tribunal", "11 November 2026", "Tribunal has responded"
+    And I should see "Messages from you" table row 4 with values "Query that has been followed up", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response"
+    And I should see "Messages from you" table row 5 with values "Query that has been requested to close", "You", "11 November 2026", "You", "11 November 2026", "Awaiting response to closure request"
     And I check page accessibility
 
-    When I click row 1 link
+    When I click "Messages from you" table row 1 link
     Then I see "View message" in title
     And I see 1 query card
     And I see query card 1 with title "Your original message", subject "Some unresponded message subject", details "Some unresponded query details", attachments "Evidence_File.png", hearingRelated "No", hearing date "", sent by "You", sent on "11 November 2026"
     And I see the reviewing message text
     And I dont see the responded text
     And I dont see the closed text
+    And I dont see the send response text
+    And I dont see the reviewing response text
     And I dont see the close query request button
     And I dont see the follow up button
+    And I dont see the respond button
     And I check page accessibility
 
     When I click the back button
-    When I click row 2 link
+    When I click "Messages from you" table row 2 link
     Then I see "View message" in title
     And I see 2 query cards
     And I see query card 1 with title "Your original message", subject "Query that has been closed", details "Some query that has been closed", attachments "No documents attached", hearingRelated "No", hearing date "", sent by "You", sent on "11 November 2026"
@@ -39,12 +42,15 @@ Feature: Query management
     And I dont see the reviewing message text
     And I dont see the responded text
     And I see the closed text
+    And I dont see the send response text
+    And I dont see the reviewing response text
     And I dont see the close query request button
     And I dont see the follow up button
+    And I dont see the respond button
     And I check page accessibility
 
     When I click the back button
-    When I click row 3 link
+    When I click "Messages from you" table row 3 link
     Then I see "View message" in title
     And I see 2 query cards
     And I see query card 1 with title "Your original message", subject "Query from old representative that has been responded to", details "Some query that has been responded to", attachments "No documents attached", hearingRelated "Yes", hearing date "01 January 2027", sent by "Previous representative", sent on "11 November 2026"
@@ -52,12 +58,15 @@ Feature: Query management
     And I dont see the reviewing message text
     And I see the responded text
     And I dont see the closed text
+    And I dont see the send response text
+    And I dont see the reviewing response text
     And I see the close query request button
     And I see the follow up button
+    And I dont see the respond button
     And I check page accessibility
 
     When I click the back button
-    When I click row 4 link
+    When I click "Messages from you" table row 4 link
     Then I see "View message" in title
     And I see 3 query cards
     And I see query card 1 with title "Your original message", subject "Query that has been followed up", details "Some query to follow up to details", attachments "No documents attached", hearingRelated "No", hearing date "", sent by "You", sent on "11 November 2026"
@@ -66,12 +75,15 @@ Feature: Query management
     And I see the reviewing message text
     And I dont see the responded text
     And I dont see the closed text
+    And I dont see the send response text
+    And I dont see the reviewing response text
     And I dont see the close query request button
     And I dont see the follow up button
+    And I dont see the respond button
     And I check page accessibility
 
     When I click the back button
-    When I click row 5 link
+    When I click "Messages from you" table row 5 link
     Then I see "View message" in title
     And I see 3 query cards
     And I see query card 1 with title "Your original message", subject "Query that has been requested to close", details "Some query to request to close", attachments "No documents attached", hearingRelated "No", hearing date "", sent by "You", sent on "11 November 2026"
@@ -80,8 +92,11 @@ Feature: Query management
     And I see the reviewing message text
     And I dont see the responded text
     And I dont see the closed text
+    And I dont see the send response text
+    And I dont see the reviewing response text
     And I dont see the close query request button
     And I dont see the follow up button
+    And I dont see the respond button
     And I check page accessibility
 
   Scenario: Common queries
@@ -342,9 +357,10 @@ Feature: Query management
 
     When I click "View messages" link
     Then I see "View messages" in title
-    And I should see the queries table with 5 queries
+    And I should see the table with caption "Messages from you" with 5 rows
+    And I should see "Messages from you" table row 3 have status "Tribunal has responded"
 
-    When I click row 3 link
+    When I click "Messages from you" table row 3 link
     Then I see "View message" in title
     And I see the follow up button
     When I click the "Send a follow-up message" button
@@ -408,15 +424,23 @@ Feature: Query management
     Then I should see the Sent message confirmation page
     And I check page accessibility
 
+    When I click on the See your appeal progress link
+    And I see "View messages" link
+
+    When I click "View messages" link
+    Then I see "View messages" in title
+    And I should see "Messages from you" table row 3 have status "Awaiting response"
+
   Scenario: Request to close a query
     Given I have logged in as an appellant with email "appealWithQueries@example.com"
     And I see "View messages" link
 
     When I click "View messages" link
     Then I see "View messages" in title
-    And I should see the queries table with 5 queries
+    And I should see the table with caption "Messages from you" with 5 rows
+    And I should see "Messages from you" table row 3 have status "Tribunal has responded"
 
-    When I click row 3 link
+    When I click "Messages from you" table row 3 link
     Then I see "View message" in title
     And I see the close query request button
     When I click the "Request to close this message" button
@@ -480,3 +504,11 @@ Feature: Query management
     When I click "Confirm and send" button
     Then I should see the Sent message confirmation page
     And I check page accessibility
+
+    When I click on the See your appeal progress link
+    And I see "View messages" link
+
+    When I click "View messages" link
+    Then I see "View messages" in title
+    And I should see "Messages from you" table row 3 have status "Awaiting response to closure request"
+

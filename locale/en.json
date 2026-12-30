@@ -3707,11 +3707,14 @@
       "title": "Follow-up message"
     },
     "respondMessage": {
-      "title": "Respond to message"
+      "title": "Respond to message",
+      "desc": "Response details",
+      "help": "Include as many details as possible so case workers can review your response"
     },
     "viewMessages": {
       "title": "View messages",
-      "legalRepTitle": "Previous legal rep messages",
+      "queryHeading": "Messages from you",
+      "outgoingCommsHeading": "Messages from the Tribunal",
       "th": {
         "subject": "Message subject",
         "sentBy": "Sent by",

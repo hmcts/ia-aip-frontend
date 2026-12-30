@@ -5,6 +5,7 @@ import appealSubmittedWithNlrId3 from './data/appeal-submitted-with-nlr-id-3';
 import appealSubmittedWithNlrIdWithSponsor from './data/appeal-submitted-with-nlr-id-with-sponsor';
 import appealSubmittedWithNlrIdWithSponsor2 from './data/appeal-submitted-with-nlr-id-with-sponsor-2';
 import appealSubmittedWithNoNlrDetails from './data/appeal-submitted-with-no-nlr-details';
+import appealSubmittedWithOutgoingComms from './data/appeal-submitted-with-outgoing-comms';
 import appealSubmittedWithQueries from './data/appeal-submitted-with-queries';
 import appealSubmittedWithNlrDetails from './data/appealSubmittedWithNlrDetails';
 import appealSubmittedWithNlrDetails2 from './data/appealSubmittedWithNlrDetails-2';
@@ -139,6 +140,7 @@ export default {
   submitHearingRequirementsAccessNeedsCompletedNlrAttending,
   submitHearingRequirementsAccessNeedsCompletedNoActiveNlr,
   appealSubmittedWithQueries,
+  appealSubmittedWithOutgoingComms,
   multipleAppealCase1001,
   multipleAppealCase1002,
   multipleAppealCase1003

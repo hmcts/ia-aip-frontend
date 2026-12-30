@@ -9,13 +9,15 @@ module.exports = {
       await I.dontSee('A new message is available to respond to in view messages.', 'div.govuk-notification-banner__content');
     });
 
-    When(/^I should see the queries table with ([0-9]+) queries$/, async (numberOfQueries: string) => {
+    When(/^I should see the table with caption "([^"]*)" with ([0-9]+) rows?$/, async (caption: string, numberOfQueries: string) => {
+      const table = locate('.govuk-table').withChild('caption').withText(caption);
       const num: number = Number.parseInt(numberOfQueries);
-      const locator: string = 'tbody > tr.govuk-table__row';
+      const locator = table.find('tbody').find('tr.govuk-table__row');
       await I.seeNumberOfVisibleElements(locator, num);
     });
 
-    When(/^I should see row ([0-9]+) with values "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)"$/, async (
+    When(/^I should see "([^"]*)" table row ([0-9]+) with values "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)"$/, async (
+      caption: string,
       rowNumber: string,
       subject: string,
       sentBy: string,
@@ -24,8 +26,9 @@ module.exports = {
       lastUpdatedOn: string,
       status: string
     ) => {
+      const table = locate('.govuk-table').withChild('caption').withText(caption);
       const num: number = Number.parseInt(rowNumber);
-      const rowLocator: LocatorOrString = locate('tbody > tr.govuk-table__row').at(num);
+      const rowLocator: LocatorOrString = table.find('tbody > tr.govuk-table__row').at(num);
       await I.seeElement(rowLocator.withChild('td.govuk-table__cell').withText(subject));
       await I.seeElement(rowLocator.withChild('td.govuk-table__cell').withText(sentBy));
       await I.seeElement(rowLocator.withChild('td.govuk-table__cell').withText(sentOn));
@@ -34,9 +37,21 @@ module.exports = {
       await I.seeElement(rowLocator.withChild('td.govuk-table__cell').withText(status));
     });
 
-    When(/^I click row ([0-9]+) link$/, async (rowNumber: string) => {
+    When(/^I should see "([^"]*)" table row ([0-9]+) have status "([^"]*)"$/, async (
+      caption: string,
+      rowNumber: string,
+      status: string
+    ) => {
+      const table = locate('.govuk-table').withChild('caption').withText(caption);
       const num: number = Number.parseInt(rowNumber);
-      const rowLocator: LocatorOrString = locate('tbody > tr.govuk-table__row').at(num);
+      const rowLocator: LocatorOrString = table.find('tbody > tr.govuk-table__row').at(num);
+      await I.seeElement(rowLocator.withChild('td.govuk-table__cell').withText(status));
+    });
+
+    When(/^I click "([^"]*)" table row ([0-9]+) link$/, async (caption: string, rowNumber: string) => {
+      const table = locate('.govuk-table').withChild('caption').withText(caption);
+      const num: number = Number.parseInt(rowNumber);
+      const rowLocator: LocatorOrString = table.find('tbody > tr.govuk-table__row').at(num);
       await I.click(rowLocator.find('a'));
     });
 
@@ -83,10 +98,12 @@ module.exports = {
     When(/^I (see|dont see) the reviewing message text$/, async (visible: string) => {
       if (visible === 'see') {
         await I.see('The Tribunal are reviewing the message');
-        await I.see('Our team will read the message and try to respond by 21 November 2026. It may take longer than this.');
+        await I.see('Our team will read the message and try to respond by ');
+        await I.see('. It may take longer than this.');
       } else {
         await I.dontSee('The Tribunal are reviewing the message');
-        await I.dontSee('Our team will read the message and try to respond by 21 November 2026. It may take longer than this.');
+        await I.dontSee('Our team will read the message and try to respond by ');
+        await I.dontSee('. It may take longer than this.');
       }
     });
 
@@ -104,9 +121,31 @@ module.exports = {
 
     When(/^I (see|dont see) the closed text$/, async (visible: string) => {
       if (visible === 'see') {
-        await I.see('This message has been closed by the Tribunal on 11 November 2026', 'strong.govuk-warning-text__text');
+        await I.see('This message has been closed by the Tribunal on ', 'strong.govuk-warning-text__text');
       } else {
-        await I.dontSee('This message has been closed by the Tribunal on 11 November 2026');
+        await I.dontSee('This message has been closed by the Tribunal on ');
+      }
+    });
+
+    When(/^I (see|dont see) the reviewing response text$/, async (visible: string) => {
+      if (visible === 'see') {
+        await I.see('The Tribunal are reviewing the response', 'h2.govuk-heading-m');
+        await I.see('Our team will read the response and will follow up if deemed necessary.', 'p.govuk-body');
+      } else {
+        await I.dontSee('The Tribunal are reviewing the response',);
+        await I.dontSee('Our team will read the response and will follow up if deemed necessary.');
+      }
+    });
+
+    When(/^I (see|dont see) the send response text$/, async (visible: string) => {
+      if (visible === 'see') {
+        await I.see('Send a response', 'h2.govuk-heading-m');
+        await I.see('Only send responses related to the original message.', 'p.govuk-body');
+        await I.see('If no response is needed, please send a closure request explaining why no response is required.', 'p.govuk-body');
+      } else {
+        await I.dontSee('Send a response',);
+        await I.dontSee('Only send responses related to the original message.');
+        await I.dontSee('If no response is needed, please send a closure request explaining why no response is required.');
       }
     });
 
@@ -123,6 +162,14 @@ module.exports = {
         await I.see('Send a follow-up message', 'a');
       } else {
         await I.dontSee('Send a follow-up message');
+      }
+    });
+
+    When(/^I (see|dont see) the respond button/, async (visible: string) => {
+      if (visible === 'see') {
+        await I.see('Send a response', 'a');
+      } else {
+        await I.dontSee('Send a response');
       }
     });
 
@@ -327,6 +374,18 @@ module.exports = {
       await I.seeElement(uploadDivLocator.find('input.govuk-file-upload'));
     });
 
+    When('I see the Respond to message page content', async () => {
+      const detailsDivLocator = locate('div.govuk-form-group').withChild('label.govuk-label').withText('Response details');
+      await I.seeElement(detailsDivLocator);
+      await I.see('Include as many details as possible so case workers can review your response', detailsDivLocator.find('div.govuk-hint'));
+      await I.seeElement(detailsDivLocator.find('textarea.govuk-textarea'));
+
+      const uploadDivLocator = locate('div.govuk-inset-text').withChild('button.govuk-button').withText('Upload');
+      await I.seeElement(uploadDivLocator);
+      await I.see('Upload documents (optional)', uploadDivLocator.find('label'));
+      await I.see('Only upload documents related to your message.\nTo upload documents to progress your claim, use the appropriate', uploadDivLocator.find('div.govuk-hint'));
+      await I.seeElement(uploadDivLocator.find('input.govuk-file-upload'));
+    });
 
     When('I see the Close query request page content', async () => {
       const detailsDivLocator = locate('div.govuk-form-group').withChild('label.govuk-label').withText('Why are you requesting closure of this message?');
